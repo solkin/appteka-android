@@ -159,12 +159,6 @@ class UploadPresenterImpl(
         subscriptions += view.categorySelectedClicks().subscribe { categoryItem ->
             onCategorySelected(categoryItem)
         }
-        subscriptions += view.ownConfirmedClicks().subscribe {
-            origin = Origin.OWN
-            bindForm()
-        }
-        // Back out: the toggle has already moved under the dialog.
-        subscriptions += view.ownConfirmationDismissed().subscribe { bindForm() }
         subscriptions += view.categoryClearedClicks().subscribe {
             onCategorySelected()
         }
@@ -338,9 +332,9 @@ class UploadPresenterImpl(
         }
         this.origin = when {
             response.originFixed == Origin.OWN -> Origin.OWN
-            // Not open to this user any more: make them choose again rather
-            // than send a claim the server will refuse.
-            origin == Origin.OWN && !response.ownDenied.isNullOrBlank() -> null
+            // "Own" is not offered in the picker for now: make the user
+            // choose between Original and Mod if an unbound build had it.
+            origin == Origin.OWN -> null
             else -> origin
         }
         view?.showContent()
@@ -494,12 +488,6 @@ class UploadPresenterImpl(
 
     override fun onOriginChanged(value: String) {
         if (value == origin) return
-        if (value == Origin.OWN) {
-            // Claiming the app is applying for developer status: say so and
-            // let them back out before it is picked.
-            view?.showOwnConfirmation()
-            return
-        }
         origin = value
         bindForm()
     }

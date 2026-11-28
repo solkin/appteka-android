@@ -14,11 +14,7 @@ interface OriginItemView : ItemView {
 
     fun setOrigin(value: String?)
 
-    fun setOwnEnabled(enabled: Boolean)
-
     fun showDescription(origin: String?)
-
-    fun showOwnDenied(text: String)
 
     fun showRequiredFieldError()
 
@@ -30,7 +26,6 @@ class OriginItemViewHolder(view: View) : BaseItemViewHolder(view), OriginItemVie
 
     private val group: MaterialButtonToggleGroup = view.findViewById(R.id.origin_group)
     private val buttons: Map<String, MaterialButton> = mapOf(
-        Origin.OWN to view.findViewById(R.id.origin_own),
         Origin.MIRROR to view.findViewById(R.id.origin_mirror),
         Origin.MOD to view.findViewById(R.id.origin_mod),
     )
@@ -51,22 +46,13 @@ class OriginItemViewHolder(view: View) : BaseItemViewHolder(view), OriginItemVie
         if (button != null) group.check(button.id) else group.clearChecked()
     }
 
-    override fun setOwnEnabled(enabled: Boolean) {
-        buttons[Origin.OWN]?.isEnabled = enabled
-    }
-
     override fun showDescription(origin: String?) {
         val text = when (origin) {
-            Origin.OWN -> R.string.origin_own_description
             Origin.MIRROR -> R.string.origin_mirror_description
             Origin.MOD -> R.string.origin_mod_description
             else -> R.string.origin_hint
         }
         showHint(hint.context.getString(text), isError = false)
-    }
-
-    override fun showOwnDenied(text: String) {
-        showHint(text, isError = false)
     }
 
     override fun showRequiredFieldError() {

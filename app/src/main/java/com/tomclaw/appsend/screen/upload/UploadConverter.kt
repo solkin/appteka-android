@@ -154,7 +154,6 @@ class UploadConverterImpl(
                 items += OriginItem(
                     id = id++,
                     value = origin,
-                    ownDenied = checkExist?.ownDenied?.takeIf { it.isNotBlank() },
                     errorRequiredField = highlightErrors && origin == null,
                 )
             }

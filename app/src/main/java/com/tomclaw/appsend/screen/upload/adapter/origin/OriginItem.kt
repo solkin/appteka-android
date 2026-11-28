@@ -8,6 +8,5 @@ import kotlinx.parcelize.Parcelize
 data class OriginItem(
     override val id: Long,
     val value: String?,
-    val ownDenied: String?,
     val errorRequiredField: Boolean,
 ) : Item, Parcelable
