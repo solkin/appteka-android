@@ -330,13 +330,7 @@ class UploadPresenterImpl(
             this.openSource = meta.openSource ?: !meta.sourceUrl.isNullOrEmpty()
             this.sourceUrl = meta.sourceUrl.orEmpty()
         }
-        this.origin = when {
-            response.originFixed == Origin.OWN -> Origin.OWN
-            // "Own" is not offered in the picker for now: make the user
-            // choose between Original and Mod if an unbound build had it.
-            origin == Origin.OWN -> null
-            else -> origin
-        }
+        this.origin = response.resolveOrigin(origin)
         view?.showContent()
         bindForm()
         bindUploadAppIcon()

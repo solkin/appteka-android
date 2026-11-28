@@ -154,6 +154,7 @@ class UploadConverterImpl(
                 items += OriginItem(
                     id = id++,
                     value = origin,
+                    showOwn = checkExist.allowsExistingOwn(),
                     errorRequiredField = highlightErrors && origin == null,
                 )
             }
@@ -184,4 +185,17 @@ class UploadConverterImpl(
 
     private fun UploadScreenshot.remote(): Boolean = scrId != null
 
+}
+
+// "Own" is hidden for new uploads for now, but stays available when editing a
+// build that already declared it and the server still accepts it.
+internal fun CheckExistResponse?.allowsExistingOwn(): Boolean =
+    this?.file?.appId != null &&
+        meta?.origin == Origin.OWN &&
+        ownDenied.isNullOrBlank()
+
+internal fun CheckExistResponse.resolveOrigin(current: String?): String? = when {
+    originFixed == Origin.OWN -> Origin.OWN
+    current == Origin.OWN && !allowsExistingOwn() -> null
+    else -> current
 }

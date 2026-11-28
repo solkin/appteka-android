@@ -9,6 +9,7 @@ class OriginItemPresenter(
 
     override fun bindView(view: OriginItemView, item: OriginItem, position: Int) {
         with(view) {
+            setOwnVisible(item.showOwn)
             setOrigin(item.value)
             if (item.errorRequiredField) {
                 showRequiredFieldError()

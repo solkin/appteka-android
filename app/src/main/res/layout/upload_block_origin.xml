@@ -17,6 +17,17 @@
         app:singleSelection="true">
 
         <com.google.android.material.button.MaterialButton
+            android:id="@+id/origin_own"
+            style="?attr/materialButtonTonalStyle"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:ellipsize="end"
+            android:maxLines="1"
+            android:text="@string/origin_own"
+            android:visibility="gone" />
+
+        <com.google.android.material.button.MaterialButton
             android:id="@+id/origin_mirror"
             style="?attr/materialButtonTonalStyle"
             android:layout_width="0dp"
