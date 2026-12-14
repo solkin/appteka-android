@@ -3,12 +3,16 @@ package com.tomclaw.appsend.screen.uploads
 import android.content.res.Resources
 import com.tomclaw.appsend.R
 import com.tomclaw.appsend.util.FileHelper
+import com.tomclaw.appsend.util.formatCompactDownloads
+import java.util.Locale
 
 interface AppsResourceProvider {
 
     fun formatAppVersion(verName: String, verCode: Int): String
 
     fun formatFileSize(size: Long): String
+
+    fun formatDownloads(downloads: Int, userDownloads: Int?): String
 
     fun getStatusUpdatableString(): String
 
@@ -24,7 +28,10 @@ interface AppsResourceProvider {
 
 }
 
-class AppsResourceProviderImpl(val resources: Resources) : AppsResourceProvider {
+class AppsResourceProviderImpl(
+    val resources: Resources,
+    private val locale: Locale = Locale.getDefault(),
+) : AppsResourceProvider {
 
     override fun formatAppVersion(verName: String, verCode: Int): String {
         return resources.getString(R.string.app_version_format, verName, verCode)
@@ -32,6 +39,17 @@ class AppsResourceProviderImpl(val resources: Resources) : AppsResourceProvider 
 
     override fun formatFileSize(size: Long): String {
         return FileHelper.formatBytes(resources, size)
+    }
+
+    override fun formatDownloads(downloads: Int, userDownloads: Int?): String {
+        if (userDownloads != null && userDownloads < downloads) {
+            return resources.getString(
+                R.string.downloads_user_of_total,
+                formatCompactDownloads(userDownloads, locale),
+                formatCompactDownloads(downloads, locale),
+            )
+        }
+        return downloads.toString()
     }
 
     override fun getStatusUpdatableString(): String {

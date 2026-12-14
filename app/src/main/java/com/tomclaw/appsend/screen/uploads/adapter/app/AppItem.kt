@@ -15,7 +15,7 @@ class AppItem(
     val version: String,
     val size: String,
     val rating: Float,
-    val downloads: Int,
+    val downloads: String,
     val status: Int,
     val declined: Boolean,
     val category: CategoryItem?,

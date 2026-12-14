@@ -21,9 +21,12 @@ data class AppEdition(
     // The edition of the build on screen.
     @SerializedName("current")
     val current: Boolean?,
-    // Uploader of the edition's latest publication.
-    @SerializedName("publisher")
-    val publisher: UserMark?,
+    // Up to 3 prominent uploaders of this edition (official owner, then most downloads).
+    @SerializedName("publishers")
+    val publishers: List<UserMark>?,
+    // Total number of distinct uploaders in this edition.
+    @SerializedName("publishers_count")
+    val publishersCount: Int?,
     @SerializedName("official")
     val official: Boolean?,
     @SerializedName("origin")

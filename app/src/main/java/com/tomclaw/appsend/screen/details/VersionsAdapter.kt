@@ -26,6 +26,7 @@ class VersionsAdapter(
     private class VersionViewHolder(view: View) : RecyclerView.ViewHolder(view) {
         val title: TextView = view.findViewById(R.id.action_title)
         val icon: ImageView = view.findViewById(R.id.action_icon)
+        val downloads: TextView = view.findViewById(R.id.version_downloads)
     }
 
     override fun getItemViewType(position: Int): Int = when (entries[position]) {
@@ -43,7 +44,7 @@ class VersionsAdapter(
             )
 
             else -> VersionViewHolder(
-                inflater.inflate(R.layout.item_bottom_sheet_action, parent, false)
+                inflater.inflate(R.layout.item_versions_build, parent, false)
             )
         }
     }
@@ -64,6 +65,7 @@ class VersionsAdapter(
 
             is VersionItem -> with(holder as VersionViewHolder) {
                 title.text = entry.title
+                downloads.text = entry.downloads
                 icon.setImageResource(
                     when {
                         !entry.compatible -> R.drawable.ic_alert_circle

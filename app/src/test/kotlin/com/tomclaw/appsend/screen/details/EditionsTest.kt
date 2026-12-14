@@ -105,11 +105,31 @@ class EditionsTest {
         assertFalse(InstalledApp(NOT_INSTALLED, KEY_A, removable = true).isInstalled)
     }
 
+    @Test
+    fun `edition publishers format one, two, three and with others`() {
+        val fmt: (List<String>, Int) -> String = { names, total ->
+            formatEditionPublishers(
+                names = names,
+                totalCount = total,
+                unknownLabel = "Unknown",
+                formatTwo = { a, b -> "$a & $b" },
+                formatThree = { a, b, c -> "$a, $b & $c" },
+                formatWithOthers = { list -> "$list & others" },
+            )
+        }
+        assertEquals("Unknown", fmt(emptyList(), 0))
+        assertEquals("Alice", fmt(listOf("Alice"), 1))
+        assertEquals("Alice & Bob", fmt(listOf("Alice", "Bob"), 2))
+        assertEquals("Alice, Bob & Carol", fmt(listOf("Alice", "Bob", "Carol"), 3))
+        assertEquals("Alice, Bob, Carol & others", fmt(listOf("Alice", "Bob", "Carol"), 5))
+    }
+
     private fun edition(key: String?, current: Boolean, vararg codes: Int) = AppEdition(
         key = key,
         ref = key?.let { "app/${it.take(24)}" },
         current = current,
-        publisher = UserMark(id = 1),
+        publishers = listOf(UserMark(id = 1)),
+        publishersCount = 1,
         official = null,
         origin = null,
         downloads = 0,

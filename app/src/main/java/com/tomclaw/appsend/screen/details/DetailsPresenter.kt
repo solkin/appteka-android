@@ -26,6 +26,7 @@ import com.tomclaw.appsend.screen.gallery.GalleryItem
 import com.tomclaw.appsend.user.api.UserBrief
 import com.tomclaw.appsend.util.PackageObserver
 import com.tomclaw.appsend.util.SchedulersFactory
+import com.tomclaw.appsend.util.downloadSharePercent
 import com.tomclaw.appsend.util.filterCapabilityErrors
 import com.tomclaw.appsend.util.filterUnauthorizedErrors
 import com.tomclaw.appsend.util.getParcelableArrayListCompat
@@ -769,10 +770,43 @@ class DetailsPresenterImpl(
     override fun onPlayDownloadsClick() {
         val details = details ?: return
         val buildStats = details.buildStats ?: return
+        val editionTotal = details.info.downloads ?: 0
+        val authorName = details.info.author.name?.takeIf { it.isNotBlank() }
+            ?: resourceProvider.unknownAuthorName()
+        val shares = buildList {
+            buildStats.viewer?.let { share ->
+                val pct = downloadSharePercent(share.downloads, editionTotal)
+                add(
+                    DownloadsShareItem(
+                        label = resourceProvider.downloadsYourBuildsLabel(share.builds),
+                        valueText = resourceProvider.downloadsShareValue(share.downloads, pct),
+                        percent = pct,
+                    )
+                )
+            }
+            buildStats.uploader?.let { share ->
+                val pct = downloadSharePercent(share.downloads, editionTotal)
+                val label = if (share.isYou) {
+                    resourceProvider.downloadsYourBuildsLabel(share.builds)
+                } else {
+                    resourceProvider.downloadsAuthorBuildsLabel(authorName, share.builds)
+                }
+                add(
+                    DownloadsShareItem(
+                        label = label,
+                        valueText = resourceProvider.downloadsShareValue(share.downloads, pct),
+                        percent = pct,
+                    )
+                )
+            }
+        }
         view?.showDownloadsInfoDialog(
-            editionDownloads = resourceProvider.formatDownloadsCount(details.info.downloads ?: 0),
-            buildLabel = resourceProvider.downloadsThisBuildLabel(details.info.version),
-            buildDownloads = resourceProvider.formatDownloadsCount(buildStats.downloads),
+            DownloadsInfoDialogData(
+                editionDownloads = resourceProvider.formatDownloadsCount(editionTotal),
+                buildLabel = resourceProvider.downloadsThisBuildLabel(details.info.version),
+                buildDownloads = resourceProvider.formatDownloadsCount(buildStats.downloads),
+                shares = shares,
+            )
         )
     }
 
@@ -987,6 +1021,7 @@ class DetailsPresenterImpl(
                     versionId = mark.version.appId.hashCode(),
                     appId = mark.version.appId,
                     title = resourceProvider.formatVersion(mark.version),
+                    downloads = resourceProvider.formatCompactDownloadsCount(mark.version.downloads ?: 0),
                     compatible = mark.version.sdkVersion <= Build.VERSION.SDK_INT,
                     newer = mark.newer,
                 )

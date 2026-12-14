@@ -68,8 +68,8 @@ class UploadsModule(
 
     @Provides
     @PerActivity
-    internal fun provideResourceProvider(): AppsResourceProvider {
-        return AppsResourceProviderImpl(context.resources)
+    internal fun provideResourceProvider(locale: Locale): AppsResourceProvider {
+        return AppsResourceProviderImpl(context.resources, locale)
     }
 
     @Provides

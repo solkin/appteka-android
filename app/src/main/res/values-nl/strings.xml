@@ -642,4 +642,12 @@
     <string name="downloads_this_build">Versie %1$s</string>
     <string name="show_all_versions">Alle versies tonen</string>
     <string name="reviews_loading_error">Beoordelingen konden niet worden geladen</string>
+    <string name="downloads_sheet_title">Downloads</string>
+    <string name="downloads_your_builds">Jouw builds (%1$d)</string>
+    <string name="downloads_author_builds">Builds van %1$s (%2$d)</string>
+    <string name="downloads_share_value">%1$s · %2$d%%</string>
+    <string name="downloads_user_of_total">%1$s (van %2$s)</string>
+    <string name="edition_publishers_two">%1$s &amp; %2$s</string>
+    <string name="edition_publishers_three">%1$s, %2$s &amp; %3$s</string>
+    <string name="edition_publishers_and_others">%1$s en anderen</string>
 </resources>

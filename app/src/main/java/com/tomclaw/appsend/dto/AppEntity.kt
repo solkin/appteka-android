@@ -29,6 +29,10 @@ data class AppEntity(
     val rating: Float,
     @SerializedName("downloads")
     val downloads: Int,
+    // Profile owner's own download count inside a shared edition on /user/uploads;
+    // absent when all downloads of the edition are theirs or on other lists.
+    @SerializedName("user_downloads")
+    val userDownloads: Int? = null,
     @SerializedName("file_status")
     val status: Int,
     @SerializedName("category")

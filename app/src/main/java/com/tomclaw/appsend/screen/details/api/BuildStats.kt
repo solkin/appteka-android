@@ -7,6 +7,17 @@ import kotlinx.parcelize.Parcelize
 
 @GsonModel
 @Parcelize
+data class AuthorDownloads(
+    @SerializedName("downloads")
+    val downloads: Int,
+    @SerializedName("builds")
+    val builds: Int,
+    @SerializedName("is_you")
+    val isYou: Boolean = false,
+) : Parcelable
+
+@GsonModel
+@Parcelize
 data class BuildStats(
     @SerializedName("downloads")
     val downloads: Int,
@@ -16,4 +27,8 @@ data class BuildStats(
     val rateCount: Int,
     @SerializedName("scores")
     val scores: Scores,
+    @SerializedName("uploader")
+    val uploader: AuthorDownloads? = null,
+    @SerializedName("viewer")
+    val viewer: AuthorDownloads? = null,
 ) : Parcelable

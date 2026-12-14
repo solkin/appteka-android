@@ -7,6 +7,7 @@ import com.tomclaw.appsend.core.Origin
 import com.tomclaw.appsend.screen.details.api.AppEdition
 import com.tomclaw.appsend.screen.details.api.AppVersion
 import com.tomclaw.appsend.util.FileHelper
+import com.tomclaw.appsend.util.formatCompactDownloads
 import com.tomclaw.appsend.util.formatReviewDate
 import java.text.DateFormat
 import java.text.NumberFormat
@@ -150,7 +151,17 @@ interface DetailsResourceProvider {
 
     fun formatDownloadsCount(count: Int): String
 
+    fun formatCompactDownloadsCount(count: Int): String
+
     fun downloadsThisBuildLabel(versionName: String): String
+
+    fun downloadsYourBuildsLabel(builds: Int): String
+
+    fun downloadsAuthorBuildsLabel(authorName: String, builds: Int): String
+
+    fun downloadsShareValue(downloads: Int, percent: Int): String
+
+    fun unknownAuthorName(): String
 
 }
 
@@ -319,8 +330,18 @@ class DetailsResourceProviderImpl(
     }
 
     override fun editionTitle(edition: AppEdition): String {
-        return edition.publisher?.name?.takeIf { it.isNotBlank() }
-            ?: resources.getString(R.string.edition_unknown_publisher)
+        val names = edition.publishers
+            .orEmpty()
+            .mapNotNull { it.name?.trim()?.takeIf { n -> n.isNotEmpty() } }
+        val total = maxOf(edition.publishersCount ?: names.size, names.size)
+        return formatEditionPublishers(
+            names = names,
+            totalCount = total,
+            unknownLabel = resources.getString(R.string.edition_unknown_publisher),
+            formatTwo = { a, b -> resources.getString(R.string.edition_publishers_two, a, b) },
+            formatThree = { a, b, c -> resources.getString(R.string.edition_publishers_three, a, b, c) },
+            formatWithOthers = { list -> resources.getString(R.string.edition_publishers_and_others, list) },
+        )
     }
 
     // What sets the edition apart, then its size: "Mod · 3 versions · 120 downloads".
@@ -487,8 +508,52 @@ class DetailsResourceProviderImpl(
         return integerFormatter.format(count)
     }
 
+    override fun formatCompactDownloadsCount(count: Int): String {
+        return formatCompactDownloads(count, locale)
+    }
+
     override fun downloadsThisBuildLabel(versionName: String): String {
         return resources.getString(R.string.downloads_this_build, versionName)
     }
 
+    override fun downloadsYourBuildsLabel(builds: Int): String {
+        return resources.getString(R.string.downloads_your_builds, builds)
+    }
+
+    override fun downloadsAuthorBuildsLabel(authorName: String, builds: Int): String {
+        return resources.getString(R.string.downloads_author_builds, authorName, builds)
+    }
+
+    override fun downloadsShareValue(downloads: Int, percent: Int): String {
+        return resources.getString(
+            R.string.downloads_share_value,
+            integerFormatter.format(downloads),
+            percent,
+        )
+    }
+
+    override fun unknownAuthorName(): String {
+        return resources.getString(R.string.edition_unknown_publisher)
+    }
+
+}
+
+internal fun formatEditionPublishers(
+    names: List<String>,
+    totalCount: Int,
+    unknownLabel: String,
+    formatTwo: (String, String) -> String,
+    formatThree: (String, String, String) -> String,
+    formatWithOthers: (String) -> String,
+): String {
+    if (names.isEmpty()) return unknownLabel
+    val hasOthers = totalCount > names.size
+    if (hasOthers) {
+        return formatWithOthers(names.joinToString(", "))
+    }
+    return when (names.size) {
+        1 -> names[0]
+        2 -> formatTwo(names[0], names[1])
+        else -> formatThree(names[0], names[1], names[2])
+    }
 }

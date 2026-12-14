@@ -5,8 +5,10 @@ import android.app.Dialog
 import android.content.Context
 import android.text.TextUtils
 import android.text.method.ScrollingMovementMethod
+import android.view.LayoutInflater
 import android.view.View
 import android.widget.ImageView
+import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.appcompat.widget.Toolbar
 import androidx.core.content.ContextCompat
@@ -23,6 +25,7 @@ import androidx.swiperefreshlayout.widget.SwipeRefreshLayout
 import com.tomclaw.appsend.util.adapter.SimpleRecyclerAdapter
 import com.google.android.material.bottomsheet.BottomSheetDialog
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
+import com.google.android.material.progressindicator.LinearProgressIndicator
 import com.google.android.material.snackbar.Snackbar
 import com.jakewharton.rxrelay3.PublishRelay
 import com.tomclaw.appsend.R
@@ -52,11 +55,7 @@ interface DetailsView {
 
     fun showSecurityInfoDialog(status: PlaySecurityStatus, score: Int?)
 
-    fun showDownloadsInfoDialog(
-        editionDownloads: String,
-        buildLabel: String,
-        buildDownloads: String,
-    )
+    fun showDownloadsInfoDialog(info: DownloadsInfoDialogData)
 
     fun showDeclineReasonDialog(reasons: List<RejectionReason>)
 
@@ -166,10 +165,24 @@ data class EditionHeader(
     val installed: Boolean,
 ) : VersionsEntry
 
+data class DownloadsShareItem(
+    val label: String,
+    val valueText: String,
+    val percent: Int,
+)
+
+data class DownloadsInfoDialogData(
+    val editionDownloads: String,
+    val buildLabel: String,
+    val buildDownloads: String,
+    val shares: List<DownloadsShareItem> = emptyList(),
+)
+
 data class VersionItem(
     val versionId: Int,
     val appId: String,
     val title: String,
+    val downloads: String,
     val compatible: Boolean,
     val newer: Boolean,
 ) : VersionsEntry
@@ -386,22 +399,36 @@ class DetailsViewImpl(
         bottomSheet.show()
     }
 
-    override fun showDownloadsInfoDialog(
-        editionDownloads: String,
-        buildLabel: String,
-        buildDownloads: String,
-    ) {
+    override fun showDownloadsInfoDialog(info: DownloadsInfoDialogData) {
         dialog?.dismiss()
         val bottomSheet = BottomSheetDialog(context)
-        val sheetView = View.inflate(context, R.layout.bottom_sheet_downloads_info, null)
+        val inflater = LayoutInflater.from(context)
+        val sheetView = inflater.inflate(R.layout.bottom_sheet_downloads_info, null)
 
+        val sharesContainer = sheetView.findViewById<LinearLayout>(R.id.shares_container)
         val editionCountView = sheetView.findViewById<TextView>(R.id.edition_downloads_count)
         val buildLabelView = sheetView.findViewById<TextView>(R.id.build_downloads_label)
         val buildCountView = sheetView.findViewById<TextView>(R.id.build_downloads_count)
 
-        editionCountView.text = editionDownloads
-        buildLabelView.text = buildLabel
-        buildCountView.text = buildDownloads
+        if (info.shares.isNotEmpty()) {
+            sharesContainer.isVisible = true
+            val gap = (8 * context.resources.displayMetrics.density).toInt()
+            info.shares.forEachIndexed { index, share ->
+                val shareView = inflater.inflate(R.layout.item_downloads_share, sharesContainer, false)
+                if (index > 0) {
+                    (shareView.layoutParams as? LinearLayout.LayoutParams)?.topMargin = gap
+                }
+                shareView.findViewById<TextView>(R.id.share_label).text = share.label
+                shareView.findViewById<TextView>(R.id.share_value).text = share.valueText
+                shareView.findViewById<LinearProgressIndicator>(R.id.share_progress).progress =
+                    share.percent.coerceIn(0, 100)
+                sharesContainer.addView(shareView)
+            }
+        }
+
+        editionCountView.text = info.editionDownloads
+        buildLabelView.text = info.buildLabel
+        buildCountView.text = info.buildDownloads
 
         bottomSheet.setContentView(sheetView)
         dialog = bottomSheet

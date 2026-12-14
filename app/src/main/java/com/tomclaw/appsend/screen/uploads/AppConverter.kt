@@ -38,7 +38,7 @@ class AppConverterImpl(
             version = appEntity.verName,
             size = resourceProvider.formatFileSize(appEntity.size),
             rating = appEntity.rating,
-            downloads = appEntity.downloads,
+            downloads = resourceProvider.formatDownloads(appEntity.downloads, appEntity.userDownloads),
             status = appEntity.status,
             declined = appEntity.declined,
             category = appEntity.category?.let { categoryConverter.convert(it) },

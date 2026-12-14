@@ -86,6 +86,7 @@ class PlayItemViewHolder(view: View) : BaseItemViewHolder(view), PlayItemView {
     private val downloadsClickable: View = view.findViewById(R.id.downloads_clickable)
     private val downloadsBackground = downloadsClickable.background
     private val downloadsView: TextView = view.findViewById(R.id.downloads_view)
+    private val downloadsChevron: View = view.findViewById(R.id.downloads_chevron)
     private val favoritesContainer: View = view.findViewById(R.id.favorites_container)
     private val favoritesView: TextView = view.findViewById(R.id.favorites_view)
     private val sizeView: TextView = view.findViewById(R.id.size_view)
@@ -261,6 +262,7 @@ class PlayItemViewHolder(view: View) : BaseItemViewHolder(view), PlayItemView {
     override fun setOnDownloadsClickListener(listener: (() -> Unit)?) {
         if (listener != null) {
             downloadsClickable.background = downloadsBackground
+            downloadsChevron.show()
             downloadsClickable.setOnClickListener { listener.invoke() }
             downloadsClickable.isClickable = true
             downloadsClickable.isFocusable = true
@@ -271,6 +273,7 @@ class PlayItemViewHolder(view: View) : BaseItemViewHolder(view), PlayItemView {
             downloadsClickable.isClickable = false
             downloadsClickable.isFocusable = false
             downloadsClickable.background = null
+            downloadsChevron.hide()
         }
     }
 

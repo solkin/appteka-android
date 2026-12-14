@@ -29,7 +29,7 @@ interface AppItemView : ItemView {
 
     fun setRating(rating: Float?)
 
-    fun setDownloads(downloads: Int)
+    fun setDownloads(downloads: String)
 
     fun showBadge()
 
@@ -151,8 +151,8 @@ class AppItemViewHolder(view: View) : BaseItemViewHolder(view), AppItemView {
         rating?.let { this.ratingIcon.show() } ?: this.ratingIcon.hide()
     }
 
-    override fun setDownloads(downloads: Int) {
-        this.downloads.bind(downloads.toString())
+    override fun setDownloads(downloads: String) {
+        this.downloads.bind(downloads)
     }
 
     override fun showBadge() {
