@@ -18,7 +18,10 @@ import io.reactivex.rxjava3.core.Observable
 import io.reactivex.rxjava3.core.Scheduler
 import io.reactivex.rxjava3.schedulers.TestScheduler
 import io.reactivex.rxjava3.subjects.BehaviorSubject
+import io.reactivex.rxjava3.subjects.PublishSubject
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.lang.reflect.Proxy
@@ -35,6 +38,14 @@ class InstalledPresenterUpdateTest {
     private val confirmed = mutableListOf<String>()
     private val cancelled = mutableListOf<String>()
     private val detailsRequests = mutableListOf<String>()
+    private val openedApps = mutableListOf<String>()
+    private val searchedApps = mutableListOf<String>()
+    private val skippedPrefs = mutableMapOf<String, Int>()
+    private val menuClicks = PublishSubject.create<Pair<Int, AppItem>>()
+    private var lastUndo: (() -> Unit)? = null
+    private var dialogShown: Boolean = false
+    private var dialogSkipTitle: String? = null
+    private var dialogUnskipTitle: String? = null
     private val adapter = SimpleAdapterPresenter(ItemBinder.Builder().build())
     private val apps = deliveries.keys.map { appId ->
         InstalledAppEntity(
@@ -69,7 +80,7 @@ class InstalledPresenterUpdateTest {
 
     private val view = object : InstalledView by unused<InstalledView>() {
         override fun navigationClicks(): Observable<Unit> = Observable.never()
-        override fun itemMenuClicks(): Observable<Pair<Int, AppItem>> = Observable.never()
+        override fun itemMenuClicks(): Observable<Pair<Int, AppItem>> = menuClicks
         override fun searchTextChanged(): Observable<String> = Observable.never()
         override fun retryClicks(): Observable<Unit> = Observable.never()
         override fun refreshClicks(): Observable<Unit> = Observable.never()
@@ -78,6 +89,19 @@ class InstalledPresenterUpdateTest {
         override fun showContent() = Unit
         override fun contentUpdated() = Unit
         override fun contentUpdated(position: Int) = Unit
+        override fun showItemDialog(
+            item: AppItem,
+            subtitle: String,
+            skipActionTitle: String?,
+            unskipActionTitle: String?,
+        ) {
+            dialogShown = true
+            dialogSkipTitle = skipActionTitle
+            dialogUnskipTitle = unskipActionTitle
+        }
+        override fun showUpdateSkippedSnackbar(text: String, onUndo: () -> Unit) {
+            lastUndo = onUndo
+        }
     }
 
     private val presenter = InstalledPresenterImpl(
@@ -85,6 +109,13 @@ class InstalledPresenterUpdateTest {
         preferencesProvider = object : InstalledPreferencesProvider by unused<InstalledPreferencesProvider>() {
             override fun isShowSystemApps(): Boolean = false
             override fun getSortOrder(): SortOrder = SortOrder.ASCENDING
+            override fun getSkippedUpdates(): Map<String, Int> = skippedPrefs.toMap()
+            override fun skipUpdate(packageName: String, versionCode: Int) {
+                skippedPrefs[packageName] = versionCode
+            }
+            override fun clearSkippedUpdate(packageName: String) {
+                skippedPrefs.remove(packageName)
+            }
         },
         interactor = object : InstalledInteractor by unused<InstalledInteractor>() {
             override fun listInstalledApps(systemApps: Boolean): Observable<List<InstalledAppEntity>> =
@@ -101,7 +132,12 @@ class InstalledPresenterUpdateTest {
         apkStorage = unused(),
         adapterPresenter = Lazy<AdapterPresenter> { adapter },
         appConverter = AppConverterImpl(),
-        resourceProvider = unused(),
+        resourceProvider = object : AppsResourceProvider by unused<AppsResourceProvider>() {
+            override fun skipUpdateAction(verName: String): String = "Skip $verName"
+            override fun unskipUpdateAction(verName: String): String = "Show $verName"
+            override fun updateSkippedMessage(verName: String): String = "Skipped $verName"
+            override fun sheetSubtitle(version: String, size: Long): String = "$version · $size"
+        },
         appDelivery = object : AppDelivery by unused<AppDelivery>() {
             override fun state(appId: String): Observable<DeliveryState> = deliveries.getValue(appId)
 
@@ -129,6 +165,14 @@ class InstalledPresenterUpdateTest {
 
             override fun startDownload(params: DownloadParams) {
                 started += params
+            }
+
+            override fun openAppScreen(appId: String, title: String) {
+                openedApps += appId
+            }
+
+            override fun searchAppteka(packageName: String, editionKey: String?, title: String) {
+                searchedApps += packageName
             }
         })
         attachView(view)
@@ -188,6 +232,52 @@ class InstalledPresenterUpdateTest {
         assertEquals(listOf("first"), confirmed)
         assertTrue(detailsRequests.isEmpty())
         assertTrue(started.isEmpty())
+    }
+
+    @Test
+    fun `tapping a row opens the update build or searches the store when skipped`() {
+        presenter.onItemClick(item("first"))
+        assertEquals(listOf("first"), openedApps)
+        assertTrue(searchedApps.isEmpty())
+
+        menuClicks.onNext(Pair(MENU_SKIP_UPDATE, item("first")))
+        presenter.onItemClick(item("first"))
+        assertEquals(listOf("first"), searchedApps)
+    }
+
+    @Test
+    fun `skipping an update hides it, drops it below active updates, and undo restores it`() {
+        val firstBefore = item("first")
+        menuClicks.onNext(Pair(MENU_SKIP_UPDATE, firstBefore))
+
+        assertEquals(2, skippedPrefs["first"])
+        assertNull(item("first").update)
+        assertEquals(2, item("first").skippedUpdate?.verCode)
+        // Active update ("second") now sorts above the skipped one ("first").
+        val order = (0 until adapter.getItemCount())
+            .map { (adapter.getItem(it) as AppItem).packageName }
+        assertEquals(listOf("second", "first"), order)
+
+        presenter.onMenuClick(item("first"))
+        assertTrue(dialogShown)
+        assertNull(dialogSkipTitle)
+        assertEquals("Show 2", dialogUnskipTitle)
+
+        lastUndo?.invoke()
+        assertFalse(skippedPrefs.containsKey("first"))
+        assertEquals(2, item("first").update?.verCode)
+        assertNull(item("first").skippedUpdate)
+    }
+
+    @Test
+    fun `a newer version clears the previous skip on reload`() {
+        skippedPrefs["first"] = 1
+        presenter.invalidateApps()
+        main.triggerActions()
+
+        assertFalse(skippedPrefs.containsKey("first"))
+        assertEquals(2, item("first").update?.verCode)
+        assertNull(item("first").skippedUpdate)
     }
 
     private fun item(appId: String = "first"): AppItem =

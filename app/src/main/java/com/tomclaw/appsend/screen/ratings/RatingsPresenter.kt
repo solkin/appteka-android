@@ -41,6 +41,8 @@ interface RatingsPresenter : ItemListener {
 
         fun openUserProfile(userId: Int)
 
+        fun openAppScreen(appId: String)
+
         fun leaveScreen()
 
     }
@@ -247,9 +249,15 @@ class RatingsPresenterImpl(
         view?.contentUpdated()
     }
 
-    override fun onItemClick(item: Item) {
+    override fun onProfileClick(item: Item) {
         val review = items?.find { it.id == item.id } ?: return
         router?.openUserProfile(review.user.id)
+    }
+
+    override fun onVersionClick(item: Item) {
+        val review = items?.find { it.id == item.id } ?: return
+        val appId = review.versionAppId ?: return
+        router?.openAppScreen(appId)
     }
 
     override fun onDeleteClick(item: Item) {

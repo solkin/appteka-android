@@ -14,6 +14,7 @@ data class RatingItem(
     val time: Long,
     val user: UserMark,
     val versionName: String? = null,
+    val versionAppId: String? = null,
     val showRatingMenu: Boolean,
     var hasMore: Boolean = false,
     var hasError: Boolean = false,

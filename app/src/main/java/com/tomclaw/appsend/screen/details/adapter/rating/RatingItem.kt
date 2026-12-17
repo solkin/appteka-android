@@ -13,4 +13,5 @@ data class RatingItem(
     val time: Long,
     val user: UserMark,
     val versionName: String? = null,
+    val versionAppId: String? = null,
 ) : Item, Parcelable

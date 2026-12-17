@@ -154,11 +154,54 @@ class RatingConverterTest {
         assertEquals("2.4.1", unknownCode.versionName)
     }
 
+    @Test
+    fun `review version app id is hidden on the current build and kept on other builds`() {
+        val sameBuild = converter.convert(
+            entity = rating(
+                userId = 42,
+                capabilities = null,
+                appId = "abc-241",
+                verName = "2.4.1",
+                verCode = 241,
+            ),
+            brief = null,
+            currentVersionCode = 241,
+        )
+        assertNull(sameBuild.versionAppId)
+
+        val otherBuild = converter.convert(
+            entity = rating(
+                userId = 42,
+                capabilities = null,
+                appId = "abc-230",
+                verName = "2.3.0",
+                verCode = 230,
+            ),
+            brief = null,
+            currentVersionCode = 241,
+        )
+        assertEquals("abc-230", otherBuild.versionAppId)
+
+        val blankAppId = converter.convert(
+            entity = rating(
+                userId = 42,
+                capabilities = null,
+                appId = " ",
+                verName = "2.3.0",
+                verCode = 230,
+            ),
+            brief = null,
+            currentVersionCode = 241,
+        )
+        assertNull(blankAppId.versionAppId)
+    }
+
     // --- Factories ---------------------------------------------------
 
     private fun rating(
         userId: Int,
         capabilities: Map<String, Capability>?,
+        appId: String? = null,
         verName: String? = null,
         verCode: Int? = null,
     ) = RatingEntity(
@@ -171,6 +214,7 @@ class RatingConverterTest {
             name = "Reviewer",
             icon = UserIcon(icon = "", label = emptyMap(), color = "#000"),
         ),
+        appId = appId,
         verName = verName,
         verCode = verCode,
         capabilities = capabilities,

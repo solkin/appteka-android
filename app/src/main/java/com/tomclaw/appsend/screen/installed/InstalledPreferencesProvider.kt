@@ -3,6 +3,7 @@ package com.tomclaw.appsend.screen.installed
 import android.content.Context
 import android.content.Context.MODE_PRIVATE
 import android.content.SharedPreferences
+import androidx.core.content.edit
 
 interface InstalledPreferencesProvider {
 
@@ -12,6 +13,12 @@ interface InstalledPreferencesProvider {
 
     fun getSortOrder(): SortOrder
 
+    fun getSkippedUpdates(): Map<String, Int>
+
+    fun skipUpdate(packageName: String, versionCode: Int)
+
+    fun clearSkippedUpdate(packageName: String)
+
 }
 
 class InstalledPreferencesProviderImpl(
@@ -20,6 +27,10 @@ class InstalledPreferencesProviderImpl(
 
     private val preferences: SharedPreferences = context.getSharedPreferences(
         context.packageName + "_preferences", MODE_PRIVATE
+    )
+
+    private val skippedUpdatesPrefs: SharedPreferences = context.getSharedPreferences(
+        SKIPPED_UPDATES_PREFS, MODE_PRIVATE
     )
 
     override fun isDarkTheme(): Boolean {
@@ -42,6 +53,20 @@ class InstalledPreferencesProviderImpl(
         }
     }
 
+    override fun getSkippedUpdates(): Map<String, Int> {
+        return skippedUpdatesPrefs.all.mapNotNull { (pkg, value) ->
+            (value as? Int)?.let { pkg to it }
+        }.toMap()
+    }
+
+    override fun skipUpdate(packageName: String, versionCode: Int) {
+        skippedUpdatesPrefs.edit { putInt(packageName, versionCode) }
+    }
+
+    override fun clearSkippedUpdate(packageName: String) {
+        skippedUpdatesPrefs.edit { remove(packageName) }
+    }
+
 }
 
 enum class SortOrder {
@@ -60,3 +85,4 @@ const val SORT_ORDER_DESCENDING = "sort_order_descending"
 const val SORT_ORDER_APP_SIZE = "sort_order_app_size"
 const val SORT_ORDER_INSTALL_TIME = "sort_order_install_time"
 const val SORT_ORDER_UPDATE_TIME = "sort_order_update_time"
+private const val SKIPPED_UPDATES_PREFS = "skipped_updates"

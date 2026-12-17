@@ -9,6 +9,8 @@ interface ItemListener {
 
     fun onProfileClick(userId: Int)
 
+    fun onReviewVersionClick(appId: String)
+
     fun onPermissionsClick(permissions: List<String>)
 
     fun onScoresClick()

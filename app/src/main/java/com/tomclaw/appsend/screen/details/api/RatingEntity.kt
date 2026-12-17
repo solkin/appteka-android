@@ -20,6 +20,8 @@ data class RatingEntity(
     val time: Long,
     @SerializedName("user")
     val user: UserMark,
+    @SerializedName("app_id")
+    val appId: String? = null,
     @SerializedName("ver_name")
     val verName: String? = null,
     @SerializedName("ver_code")
@@ -34,3 +36,11 @@ data class RatingEntity(
  */
 fun RatingEntity.versionNameUnlessCurrent(currentVersionCode: Int?): String? =
     verName.takeIf { verCode == null || verCode != currentVersionCode }
+
+/**
+ * Build id to open when tapping the review's version badge. Matches
+ * [versionNameUnlessCurrent] so reviews of the build already on screen
+ * never offer a redundant jump to themselves.
+ */
+fun RatingEntity.versionAppIdUnlessCurrent(currentVersionCode: Int?): String? =
+    appId?.takeIf { it.isNotBlank() && (verCode == null || verCode != currentVersionCode) }

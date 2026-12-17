@@ -57,6 +57,7 @@ import com.tomclaw.appsend.screen.details.api.STATUS_UNLINKED
 import com.tomclaw.appsend.screen.details.api.MODERATION_STATUS_REJECTED
 import com.tomclaw.appsend.screen.details.api.RatingEntity
 import com.tomclaw.appsend.screen.details.api.Security
+import com.tomclaw.appsend.screen.details.api.versionAppIdUnlessCurrent
 import com.tomclaw.appsend.screen.details.api.versionNameUnlessCurrent
 import com.tomclaw.appsend.screen.details.api.TranslationResponse
 import java.util.Locale
@@ -449,6 +450,7 @@ class DetailsConverterImpl(
                     time = rating.time * 1000,
                     user = rating.user,
                     versionName = rating.versionNameUnlessCurrent(details.info.versionCode),
+                    versionAppId = rating.versionAppIdUnlessCurrent(details.info.versionCode),
                 )
             }
             // Only the freshest reviews are on this screen and nothing hints

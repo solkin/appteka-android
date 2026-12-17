@@ -22,6 +22,16 @@ interface AppsResourceProvider {
 
     fun updateInfo(verName: String, size: Long): String
 
+    fun skippedUpdateInfo(verName: String): String
+
+    fun skipUpdateAction(verName: String): String
+
+    fun unskipUpdateAction(verName: String): String
+
+    fun updateSkippedMessage(verName: String): String
+
+    fun sheetSubtitle(version: String, size: Long): String
+
     fun updateFailed(): String
 
 }
@@ -61,6 +71,28 @@ class AppsResourceProviderImpl(
 
     override fun updateInfo(verName: String, size: Long): String {
         return resources.getString(R.string.installed_update_info, verName, formatFileSize(size))
+    }
+
+    override fun skippedUpdateInfo(verName: String): String {
+        return resources.getString(R.string.installed_update_skipped_info, verName)
+    }
+
+    override fun skipUpdateAction(verName: String): String {
+        return resources.getString(R.string.installed_skip_update, verName)
+    }
+
+    override fun unskipUpdateAction(verName: String): String {
+        return resources.getString(R.string.installed_unskip_update, verName)
+    }
+
+    override fun updateSkippedMessage(verName: String): String {
+        return resources.getString(R.string.installed_update_skipped, verName)
+    }
+
+    override fun sheetSubtitle(version: String, size: Long): String {
+        return listOf(version, formatFileSize(size))
+            .filter { it.isNotBlank() }
+            .joinToString(resources.getString(R.string.summary_separator))
     }
 
     override fun updateFailed(): String {

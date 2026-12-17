@@ -3,6 +3,7 @@ package com.tomclaw.appsend.screen.ratings
 import com.tomclaw.appsend.core.permissions.CapabilityAction
 import com.tomclaw.appsend.core.permissions.CapabilityPolicy
 import com.tomclaw.appsend.screen.details.api.RatingEntity
+import com.tomclaw.appsend.screen.details.api.versionAppIdUnlessCurrent
 import com.tomclaw.appsend.screen.details.api.versionNameUnlessCurrent
 import com.tomclaw.appsend.screen.ratings.adapter.rating.RatingItem
 import com.tomclaw.appsend.user.api.UserBrief
@@ -36,6 +37,7 @@ class RatingConverterImpl : RatingConverter {
             time = entity.time * 1000,
             user = entity.user,
             versionName = entity.versionNameUnlessCurrent(currentVersionCode),
+            versionAppId = entity.versionAppIdUnlessCurrent(currentVersionCode),
             showRatingMenu = showRatingMenu,
         )
     }

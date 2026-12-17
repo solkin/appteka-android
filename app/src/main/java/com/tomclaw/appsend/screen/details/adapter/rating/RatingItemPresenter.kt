@@ -20,12 +20,28 @@ class RatingItemPresenter(
             ?: item.user.icon?.label?.get(DEFAULT_LOCALE).orEmpty()
         view.setUserName(name)
         view.setRating(item.score.toFloat())
-        val date: String = resourceProvider.formatReviewDate(item.time, item.versionName)
-        view.setDate(date)
+        view.setDate(resourceProvider.formatReviewDate(item.time))
+        val versionLabel = resourceProvider.formatReviewVersion(item.versionName)
+        val versionAppId = item.versionAppId
+        val hasVersionLink = versionAppId != null && versionLabel != null
+        view.setVersion(versionLabel, clickable = hasVersionLink)
         view.setComment(item.text)
-        // Same as tapping a review on the ratings screen: the row is about
-        // its author, so it opens their profile.
-        view.setOnClickListener { listener.onProfileClick(item.user.id) }
+        val openVersionTitle = versionLabel
+            ?.takeIf { hasVersionLink }
+            ?.let(resourceProvider::openVersionAction)
+        if (openVersionTitle != null) {
+            view.showRatingMenu(openVersionTitle)
+        } else {
+            view.hideRatingMenu()
+        }
+        view.setOnProfileClickListener { listener.onProfileClick(item.user.id) }
+        view.setOnVersionClickListener(
+            if (hasVersionLink) {
+                { listener.onReviewVersionClick(versionAppId) }
+            } else {
+                null
+            }
+        )
     }
 
 }

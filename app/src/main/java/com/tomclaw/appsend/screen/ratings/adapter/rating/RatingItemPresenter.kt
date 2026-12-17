@@ -29,16 +29,31 @@ class RatingItemPresenter(
             ?: item.user.icon?.label?.get(DEFAULT_LOCALE).orEmpty()
         view.setUserName(name)
         view.setRating(item.score.toFloat())
-        val date: String = resourceProvider.formatReviewDate(item.time, item.versionName)
-        view.setDate(date)
+        view.setDate(resourceProvider.formatReviewDate(item.time))
+        val versionLabel = resourceProvider.formatReviewVersion(item.versionName)
+        val hasVersionLink = item.versionAppId != null && versionLabel != null
+        view.setVersion(versionLabel, clickable = hasVersionLink)
         view.setComment(item.text)
         if (item.hasProgress) view.showProgress() else view.hideProgress()
-        if (item.showRatingMenu) {
-            view.showRatingMenu()
+        val openVersionTitle = versionLabel
+            ?.takeIf { hasVersionLink }
+            ?.let(resourceProvider::openVersionAction)
+        if (item.showRatingMenu || openVersionTitle != null) {
+            view.showRatingMenu(
+                openVersionTitle = openVersionTitle,
+                canDelete = item.showRatingMenu,
+            )
         } else {
             view.hideRatingMenu()
         }
-        view.setOnRatingClickListener { listener.onItemClick(item) }
+        view.setOnProfileClickListener { listener.onProfileClick(item) }
+        view.setOnVersionClickListener(
+            if (hasVersionLink) {
+                { listener.onVersionClick(item) }
+            } else {
+                null
+            }
+        )
         view.setOnDeleteClickListener { listener.onDeleteClick(item) }
     }
 

@@ -10,6 +10,7 @@ import com.tomclaw.appsend.util.adapter.SimpleRecyclerAdapter
 import com.tomclaw.appsend.appComponent
 import com.tomclaw.appsend.R
 import com.tomclaw.appsend.core.RatingScope
+import com.tomclaw.appsend.screen.details.createDetailsActivityIntent
 import com.tomclaw.appsend.screen.profile.createProfileActivityIntent
 import com.tomclaw.appsend.screen.ratings.di.RatingsModule
 import com.tomclaw.appsend.util.Analytics
@@ -31,9 +32,12 @@ class RatingsActivity : AppCompatActivity(), RatingsPresenter.RatingsRouter {
     @Inject
     lateinit var analytics: Analytics
 
+    private var appLabel: String = ""
+
     override fun onCreate(savedInstanceState: Bundle?) {
         val appId = intent.getStringExtra(EXTRA_APP_ID)
             ?: throw IllegalArgumentException("App ID must be provided")
+        appLabel = intent.getStringExtra(EXTRA_APP_LABEL).orEmpty()
         val hasBuildScope = intent.getBooleanExtra(EXTRA_HAS_BUILD_SCOPE, false)
         val initialScope = RatingScope.parse(intent.getStringExtra(EXTRA_INITIAL_SCOPE))
         val versionCode = intent.getIntExtra(EXTRA_VERSION_CODE, 0)
@@ -97,6 +101,17 @@ class RatingsActivity : AppCompatActivity(), RatingsPresenter.RatingsRouter {
         startActivity(intent)
     }
 
+    override fun openAppScreen(appId: String) {
+        val intent = createDetailsActivityIntent(
+            context = this,
+            appId = appId,
+            label = appLabel,
+            moderation = false,
+            finishOnly = true,
+        )
+        startActivity(intent)
+    }
+
     override fun leaveScreen() {
         finish()
     }
@@ -110,16 +125,19 @@ fun createRatingsActivityIntent(
     initialScope: RatingScope = RatingScope.EDITION,
     versionCode: Int? = null,
     versionName: String? = null,
+    appLabel: String? = null,
 ): Intent = Intent(context, RatingsActivity::class.java)
     .putExtra(EXTRA_APP_ID, appId)
     .putExtra(EXTRA_HAS_BUILD_SCOPE, hasBuildScope)
     .putExtra(EXTRA_INITIAL_SCOPE, initialScope.name)
     .apply { versionCode?.let { putExtra(EXTRA_VERSION_CODE, it) } }
     .putExtra(EXTRA_VERSION_NAME, versionName)
+    .putExtra(EXTRA_APP_LABEL, appLabel)
 
 private const val EXTRA_APP_ID = "user_id"
 private const val EXTRA_HAS_BUILD_SCOPE = "has_build_scope"
 private const val EXTRA_INITIAL_SCOPE = "initial_scope"
 private const val EXTRA_VERSION_CODE = "version_code"
 private const val EXTRA_VERSION_NAME = "version_name"
+private const val EXTRA_APP_LABEL = "app_label"
 private const val KEY_PRESENTER_STATE = "presenter_state"

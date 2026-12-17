@@ -9,6 +9,7 @@ import com.tomclaw.appsend.screen.details.api.AppVersion
 import com.tomclaw.appsend.util.FileHelper
 import com.tomclaw.appsend.util.formatCompactDownloads
 import com.tomclaw.appsend.util.formatReviewDate
+import com.tomclaw.appsend.util.formatReviewVersion
 import java.text.DateFormat
 import java.text.NumberFormat
 import java.util.Locale
@@ -147,7 +148,13 @@ interface DetailsResourceProvider {
 
     fun downgradeInstallOver(): String
 
+    fun formatReviewDate(time: Long): String
+
     fun formatReviewDate(time: Long, versionName: String?): String
+
+    fun formatReviewVersion(versionName: String?): String?
+
+    fun openVersionAction(versionName: String): String
 
     fun formatDownloadsCount(count: Int): String
 
@@ -500,8 +507,20 @@ class DetailsResourceProviderImpl(
         return resources.getString(R.string.downgrade_install_over)
     }
 
+    override fun formatReviewDate(time: Long): String {
+        return dateFormatter.format(time)
+    }
+
     override fun formatReviewDate(time: Long, versionName: String?): String {
         return resources.formatReviewDate(dateFormatter, time, versionName)
+    }
+
+    override fun formatReviewVersion(versionName: String?): String? {
+        return com.tomclaw.appsend.util.formatReviewVersion(versionName)
+    }
+
+    override fun openVersionAction(versionName: String): String {
+        return resources.getString(R.string.review_open_version, versionName)
     }
 
     override fun formatDownloadsCount(count: Int): String {

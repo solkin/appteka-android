@@ -49,7 +49,13 @@ interface AppItemView : ItemView {
 
     fun setOtherEditionHint(value: Boolean)
 
+    fun showMenu()
+
+    fun hideMenu()
+
     fun setOnClickListener(listener: (() -> Unit)?)
+
+    fun setOnMenuClickListener(listener: (() -> Unit)?)
 
     fun setOnUpdateClickListener(listener: (() -> Unit)?)
 
@@ -68,13 +74,21 @@ class AppItemViewHolder(view: View) : BaseItemViewHolder(view), AppItemView {
     private val updateProgress: CircularProgressIndicator = view.findViewById(R.id.update_progress)
     private val iconBack: View = view.findViewById(R.id.icon_back)
     private val otherEditionHint: View = view.findViewById(R.id.other_edition_hint)
+    private val menuButton: View = view.findViewById(R.id.app_menu)
 
     private var iconUrl: String? = null
     private var clickListener: (() -> Unit)? = null
+    private var menuClickListener: (() -> Unit)? = null
     private var updateClickListener: (() -> Unit)? = null
 
     init {
         view.setOnClickListener { clickListener?.invoke() }
+        view.setOnLongClickListener {
+            val listener = menuClickListener ?: return@setOnLongClickListener false
+            listener.invoke()
+            true
+        }
+        menuButton.setOnClickListener { menuClickListener?.invoke() }
         updateButton.setOnClickListener { updateClickListener?.invoke() }
     }
 
@@ -170,8 +184,20 @@ class AppItemViewHolder(view: View) : BaseItemViewHolder(view), AppItemView {
         this.otherEditionHint.isVisible = value
     }
 
+    override fun showMenu() {
+        menuButton.isVisible = true
+    }
+
+    override fun hideMenu() {
+        menuButton.isVisible = false
+    }
+
     override fun setOnClickListener(listener: (() -> Unit)?) {
         this.clickListener = listener
+    }
+
+    override fun setOnMenuClickListener(listener: (() -> Unit)?) {
+        this.menuClickListener = listener
     }
 
     override fun setOnUpdateClickListener(listener: (() -> Unit)?) {
@@ -180,6 +206,7 @@ class AppItemViewHolder(view: View) : BaseItemViewHolder(view), AppItemView {
 
     override fun onUnbind() {
         this.clickListener = null
+        this.menuClickListener = null
         this.updateClickListener = null
         iconUrl = null
         // A recycled row starts from rest instead of animating out of another app's progress.

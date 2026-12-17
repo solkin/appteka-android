@@ -6,6 +6,7 @@ import com.tomclaw.appsend.util.adapter.AdapterPresenter
 import com.tomclaw.appsend.util.adapter.Item
 import com.tomclaw.appsend.delivery.AppDelivery
 import com.tomclaw.appsend.delivery.DeliveryState
+import com.tomclaw.appsend.delivery.isActive
 import com.tomclaw.appsend.download.ApkStorage
 import com.tomclaw.appsend.download.DownloadParams
 import com.tomclaw.appsend.screen.details.adapter.abi.AbiResourceProvider
@@ -186,6 +187,14 @@ class InstalledPresenterImpl(
                     val other = app.otherEdition ?: return@subscribe
                     router?.openAppScreen(other.appId, other.title)
                 }
+
+                MENU_SKIP_UPDATE -> {
+                    skipAppUpdate(app)
+                }
+
+                MENU_UNSKIP_UPDATE -> {
+                    unskipAppUpdate(app.packageName)
+                }
             }
         }
         subscriptions += view.searchTextChanged().subscribe { text ->
@@ -278,14 +287,42 @@ class InstalledPresenterImpl(
         isError = false
         val updatesMap = updates.entries.associateBy { it.packageName }
         val otherEditionsMap = updates.otherEditions.associateBy { it.packageName }
+        val skippedMap = preferencesProvider.getSkippedUpdates()
         val newItems = entities
-            .map {
+            .map { entity ->
+                val serverUpdate = updatesMap[entity.packageName]
+                val skippedVerCode = skippedMap[entity.packageName]
+                if (skippedVerCode != null &&
+                    (entity.verCode >= skippedVerCode || (serverUpdate != null && serverUpdate.verCode > skippedVerCode))
+                ) {
+                    preferencesProvider.clearSkippedUpdate(entity.packageName)
+                }
+                val isSkipped = skippedVerCode != null &&
+                    serverUpdate != null &&
+                    serverUpdate.verCode <= skippedVerCode &&
+                    entity.verCode < skippedVerCode
                 appConverter.convert(
-                    it,
-                    updatesMap[it.packageName],
-                    otherEditionsMap[it.packageName]
+                    appEntity = entity,
+                    update = serverUpdate.takeUnless { isSkipped },
+                    skippedUpdate = serverUpdate.takeIf { isSkipped },
+                    otherEdition = otherEditionsMap[entity.packageName],
+                    showMenu = !picker,
                 )
             }
+            .let(::sortItems)
+        // Rows of an update in progress keep their state until the delivery answers.
+        newItems.forEach { item ->
+            item.update?.appId?.let { appId ->
+                item.updateState = updateStates[appId] ?: DeliveryState.Idle
+            }
+        }
+
+        this.items = newItems
+        observeUpdates()
+    }
+
+    private fun sortItems(source: List<AppItem>): List<AppItem> {
+        return source
             .sortedWith { lhs, rhs ->
                 when (preferencesProvider.getSortOrder()) {
                     SortOrder.ASCENDING -> lhs.title.uppercase().compareTo(rhs.title.uppercase())
@@ -297,15 +334,46 @@ class InstalledPresenterImpl(
             }
             .sortedBy { it.update == null }
             .toList()
-        // Rows of an update in progress keep their state until the delivery answers.
-        newItems.forEach { item ->
-            item.update?.appId?.let { appId ->
-                item.updateState = updateStates[appId] ?: DeliveryState.Idle
-            }
-        }
+    }
 
-        this.items = newItems
+    private fun skipAppUpdate(app: AppItem) {
+        val update = app.update ?: return
+        if (app.updateState.isActive) return
+        preferencesProvider.skipUpdate(app.packageName, update.verCode)
+        this.items = items?.map { item ->
+            if (item.packageName == app.packageName) {
+                item.copy(
+                    update = null,
+                    skippedUpdate = update,
+                    updateState = DeliveryState.Idle,
+                )
+            } else {
+                item
+            }
+        }?.let(::sortItems)
         observeUpdates()
+        onReady()
+        view?.showUpdateSkippedSnackbar(resourceProvider.updateSkippedMessage(update.verName)) {
+            unskipAppUpdate(app.packageName)
+        }
+    }
+
+    private fun unskipAppUpdate(packageName: String) {
+        preferencesProvider.clearSkippedUpdate(packageName)
+        this.items = items?.map { item ->
+            val skipped = item.skippedUpdate
+            if (item.packageName == packageName && skipped != null) {
+                item.copy(
+                    update = skipped,
+                    skippedUpdate = null,
+                    updateState = updateStates[skipped.appId] ?: DeliveryState.Idle,
+                )
+            } else {
+                item
+            }
+        }?.let(::sortItems)
+        observeUpdates()
+        onReady()
     }
 
     /**
@@ -390,9 +458,31 @@ class InstalledPresenterImpl(
         val app = items?.find { it.id == item.id } ?: return
         if (picker) {
             router?.leaveScreen(app.path)
-        } else {
-            view?.showItemDialog(app)
+            return
         }
+        val update = app.update
+        if (update != null) {
+            router?.openAppScreen(update.appId, app.title)
+        } else {
+            router?.searchAppteka(app.packageName, app.editionKey, app.title)
+        }
+    }
+
+    override fun onMenuClick(item: Item) {
+        if (picker) return
+        val app = items?.find { it.id == item.id } ?: return
+        val skipAction = app.update
+            ?.takeUnless { app.updateState.isActive }
+            ?.let { resourceProvider.skipUpdateAction(it.verName) }
+        val unskipAction = app.skippedUpdate
+            ?.let { resourceProvider.unskipUpdateAction(it.verName) }
+        val subtitle = resourceProvider.sheetSubtitle(app.version, app.size)
+        view?.showItemDialog(
+            item = app,
+            subtitle = subtitle,
+            skipActionTitle = skipAction,
+            unskipActionTitle = unskipAction,
+        )
     }
 
     override fun onUpdateClick(item: Item) {

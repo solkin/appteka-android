@@ -6,6 +6,8 @@ interface ItemListener {
 
     fun onItemClick(item: Item)
 
+    fun onMenuClick(item: Item)
+
     fun onUpdateClick(item: Item)
 
     fun onUpdateCancelClick(item: Item)

@@ -77,6 +77,7 @@ interface DetailsPresenter : ItemListener {
             initialScope: RatingScope = RatingScope.EDITION,
             versionCode: Int? = null,
             versionName: String? = null,
+            appLabel: String? = null,
         )
 
         fun openProfile(userId: Int)
@@ -697,6 +698,10 @@ class DetailsPresenterImpl(
         router?.openProfile(userId)
     }
 
+    override fun onReviewVersionClick(appId: String) {
+        router?.openDetailsScreen(appId, label = details?.info?.label)
+    }
+
     override fun onPermissionsClick(permissions: List<String>) {
         router?.openPermissionsScreen(permissions)
     }
@@ -709,6 +714,7 @@ class DetailsPresenterImpl(
             initialScope = reviewScope,
             versionCode = details.info.versionCode,
             versionName = details.info.version,
+            appLabel = details.info.label,
         )
     }
 

@@ -4,7 +4,9 @@ import com.tomclaw.appsend.util.adapter.Item
 
 interface ItemListener {
 
-    fun onItemClick(item: Item)
+    fun onProfileClick(item: Item)
+
+    fun onVersionClick(item: Item)
 
     fun onDeleteClick(item: Item)
 

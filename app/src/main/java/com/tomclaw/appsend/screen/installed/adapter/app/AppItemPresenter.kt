@@ -25,7 +25,13 @@ class AppItemPresenter(
             }
         )
         val update = item.update
-        view.setUpdateInfo(update?.let { resourceProvider.updateInfo(it.verName, it.size) })
+        val skipped = item.skippedUpdate
+        val updateInfoText = when {
+            update != null -> resourceProvider.updateInfo(update.verName, update.size)
+            skipped != null -> resourceProvider.skippedUpdateInfo(skipped.verName)
+            else -> null
+        }
+        view.setUpdateInfo(updateInfoText)
         view.setOtherEditionHint(item.otherEdition != null)
         when {
             update == null -> {
@@ -50,8 +56,16 @@ class AppItemPresenter(
                 view.showUpdateButton()
             }
         }
+        if (item.showMenu) view.showMenu() else view.hideMenu()
         if (item.isNew) view.showBadge() else view.hideBadge()
         view.setOnClickListener { listener.onItemClick(item) }
+        view.setOnMenuClickListener(
+            if (item.showMenu) {
+                { listener.onMenuClick(item) }
+            } else {
+                null
+            }
+        )
         view.setOnUpdateClickListener {
             if (item.updateState.isActive) {
                 listener.onUpdateCancelClick(item)

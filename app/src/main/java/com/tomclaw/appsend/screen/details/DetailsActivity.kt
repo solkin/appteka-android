@@ -287,6 +287,7 @@ class DetailsActivity : AppCompatActivity(), DetailsPresenter.DetailsRouter {
         initialScope: RatingScope,
         versionCode: Int?,
         versionName: String?,
+        appLabel: String?,
     ) {
         val intent = createRatingsActivityIntent(
             context = this,
@@ -295,6 +296,7 @@ class DetailsActivity : AppCompatActivity(), DetailsPresenter.DetailsRouter {
             initialScope = initialScope,
             versionCode = versionCode,
             versionName = versionName,
+            appLabel = appLabel,
         )
         startActivity(intent)
     }

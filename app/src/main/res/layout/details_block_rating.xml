@@ -4,7 +4,6 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:background="?selectableItemBackground"
     android:orientation="vertical"
     android:paddingStart="8dp"
     android:paddingTop="4dp"
@@ -23,6 +22,7 @@
             android:layout_height="36dp"
             android:layout_gravity="center_vertical"
             android:layout_margin="12dp"
+            android:background="?selectableItemBackgroundBorderless"
             android:scaleType="center" />
 
         <LinearLayout
@@ -38,6 +38,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_gravity="start|center_vertical"
+                android:background="?selectableItemBackgroundBorderless"
                 android:fontFamily="sans-serif"
                 android:includeFontPadding="false"
                 android:singleLine="true"
@@ -46,8 +47,10 @@
                 tools:text="Admin" />
 
             <LinearLayout
+                android:id="@+id/rating_meta_row"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
+                android:gravity="center_vertical"
                 android:paddingTop="3dp">
 
                 <me.zhanghai.android.materialratingbar.MaterialRatingBar
@@ -68,15 +71,31 @@
 
                 <TextView
                     android:id="@+id/date_view"
-                    android:layout_width="match_parent"
+                    android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:ellipsize="end"
                     android:maxLines="1"
                     android:paddingStart="6dp"
                     android:paddingEnd="0dp"
                     android:textColor="?text_secondary_color"
                     android:textSize="12sp"
-                    tools:text="15.10.2017 · v1.0" />
+                    tools:text="15.10.2017" />
+
+                <TextView
+                    android:id="@+id/version_view"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="6dp"
+                    android:ellipsize="end"
+                    android:includeFontPadding="false"
+                    android:maxLines="1"
+                    android:textSize="12sp"
+                    android:visibility="gone"
+                    tools:background="@drawable/bg_review_version_clickable"
+                    tools:paddingStart="7dp"
+                    tools:paddingEnd="7dp"
+                    tools:text="v1.0"
+                    tools:textColor="?attr/colorOnPrimaryContainer"
+                    tools:visibility="visible" />
 
             </LinearLayout>
 
@@ -84,11 +103,12 @@
 
         <ImageView
             android:id="@+id/rating_menu"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
             android:layout_gravity="center_vertical"
             android:background="?selectableItemBackgroundBorderless"
-            android:padding="6dp"
+            android:contentDescription="@string/more_options"
+            android:padding="12dp"
             android:src="@drawable/ic_dots_vertical"
             android:visibility="gone"
             app:tint="?text_secondary_color"

@@ -641,4 +641,11 @@
     <string name="edition_publishers_two">%1$s &amp; %2$s</string>
     <string name="edition_publishers_three">%1$s, %2$s &amp; %3$s</string>
     <string name="edition_publishers_and_others">%1$s va boshqalar</string>
+    <string name="review_open_version">%1$s versiyasini ochish</string>
+    <string name="more_options">Ko‘proq variantlar</string>
+    <string name="undo">Bekor qilish</string>
+    <string name="installed_skip_update">%1$s yangilanishini o‘tkazib yuborish</string>
+    <string name="installed_unskip_update">%1$s yangilanishini ko‘rsatish</string>
+    <string name="installed_update_skipped">%1$s yangilanishi o‘tkazib yuborildi</string>
+    <string name="installed_update_skipped_info">O‘tkazib yuborildi: %1$s</string>
 </resources>

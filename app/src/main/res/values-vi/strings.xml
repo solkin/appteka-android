@@ -626,4 +626,11 @@
     <string name="edition_publishers_two">%1$s &amp; %2$s</string>
     <string name="edition_publishers_three">%1$s, %2$s &amp; %3$s</string>
     <string name="edition_publishers_and_others">%1$s và những người khác</string>
+    <string name="review_open_version">Mở phiên bản %1$s</string>
+    <string name="more_options">Tùy chọn khác</string>
+    <string name="undo">Hoàn tác</string>
+    <string name="installed_skip_update">Bỏ qua bản cập nhật %1$s</string>
+    <string name="installed_unskip_update">Hiện bản cập nhật %1$s</string>
+    <string name="installed_update_skipped">Đã bỏ qua bản cập nhật %1$s</string>
+    <string name="installed_update_skipped_info">Đã bỏ qua: %1$s</string>
 </resources>

@@ -640,4 +640,11 @@
     <string name="edition_publishers_two">%1$s &amp; %2$s</string>
     <string name="edition_publishers_three">%1$s, %2$s &amp; %3$s</string>
     <string name="edition_publishers_and_others">%1$s और अन्य</string>
+    <string name="review_open_version">संस्करण %1$s खोलें</string>
+    <string name="more_options">अधिक विकल्प</string>
+    <string name="undo">पूर्ववत करें</string>
+    <string name="installed_skip_update">अपडेट %1$s छोड़ें</string>
+    <string name="installed_unskip_update">अपडेट %1$s दिखाएँ</string>
+    <string name="installed_update_skipped">अपडेट %1$s छोड़ा गया</string>
+    <string name="installed_update_skipped_info">छोड़ा गया: %1$s</string>
 </resources>
