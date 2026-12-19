@@ -33,7 +33,9 @@ import com.tomclaw.appsend.util.applyBottomInsetsWithIme
 import com.tomclaw.appsend.util.ActionsAdapter
 import com.tomclaw.appsend.util.adapter.AdapterPresenter
 import com.tomclaw.appsend.util.clicks
+import com.tomclaw.appsend.util.dismissOverflowPopupMenu
 import com.tomclaw.appsend.util.hideWithAlphaAnimation
+import com.tomclaw.appsend.util.showOverflowPopupMenu
 import com.tomclaw.appsend.util.showWithAlphaAnimation
 import com.tomclaw.imageloader.util.fetch
 import io.reactivex.rxjava3.core.Observable
@@ -192,6 +194,8 @@ class ChatViewImpl(
     // It exists solely to route the same physical click to the right
     // relay (send vs cancel) — no business state lives here.
     private var sendInProgress = false
+    private var menuHasPin = false
+    private var menuTranslated = false
 
     private val navigationRelay = PublishRelay.create<Unit>()
     private val toolbarRelay = PublishRelay.create<Unit>()
@@ -223,18 +227,40 @@ class ChatViewImpl(
 
         title.setText(R.string.chat_activity)
         toolbar.setOnMenuItemClickListener { item ->
-            when (item.itemId) {
-                R.id.pin, R.id.pin_off -> {
-                    pinChatRelay.accept(Unit)
-                    true
-                }
+            if (item.itemId == R.id.menu_more) {
+                toolbar.showOverflowPopupMenu(
+                    menuRes = R.menu.chat_overflow_menu,
+                    prepare = { menu ->
+                        if (menuHasPin) {
+                            menu.removeItem(R.id.pin)
+                        } else {
+                            menu.removeItem(R.id.pin_off)
+                        }
+                        if (menuTranslated) {
+                            menu.removeItem(R.id.translate)
+                        } else {
+                            menu.removeItem(R.id.translate_off)
+                        }
+                    },
+                    onItemClick = { popupItem ->
+                        when (popupItem.itemId) {
+                            R.id.pin, R.id.pin_off -> {
+                                pinChatRelay.accept(Unit)
+                                true
+                            }
 
-                R.id.translate, R.id.translate_off -> {
-                    chatTranslateRelay.accept(Unit)
-                    true
-                }
+                            R.id.translate, R.id.translate_off -> {
+                                chatTranslateRelay.accept(Unit)
+                                true
+                            }
 
-                else -> false
+                            else -> false
+                        }
+                    },
+                )
+                true
+            } else {
+                false
             }
         }
         back.clicks(navigationRelay)
@@ -490,22 +516,15 @@ class ChatViewImpl(
     }
 
     override fun showMenu(hasPin: Boolean, translated: Boolean) {
+        menuHasPin = hasPin
+        menuTranslated = translated
         toolbar.menu.clear()
         toolbar.inflateMenu(R.menu.chat_menu)
-        if (hasPin) {
-            toolbar.menu.removeItem(R.id.pin)
-        } else {
-            toolbar.menu.removeItem(R.id.pin_off)
-        }
-        if (translated) {
-            toolbar.menu.removeItem(R.id.translate)
-        } else {
-            toolbar.menu.removeItem(R.id.translate_off)
-        }
         toolbar.invalidateMenu()
     }
 
     override fun hideMenu() {
+        toolbar.dismissOverflowPopupMenu()
         toolbar.menu.clear()
         toolbar.invalidateMenu()
     }

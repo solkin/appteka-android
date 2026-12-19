@@ -8,8 +8,9 @@
         app:iconTint="?android:textColorPrimary"
         app:showAsAction="ifRoom|withText" />
     <item
-        android:id="@+id/eliminate"
-        android:icon="@drawable/ic_delete_forever"
-        android:title="@string/eliminate_user"
-        app:showAsAction="never" />
+        android:id="@+id/menu_more"
+        android:icon="@drawable/ic_dots_vertical"
+        android:title="@string/more_options"
+        app:iconTint="?android:textColorPrimary"
+        app:showAsAction="always" />
 </menu>

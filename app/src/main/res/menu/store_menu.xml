@@ -15,17 +15,9 @@
         app:iconTint="?android:textColorPrimary"
         app:showAsAction="always" />
     <item
-        android:id="@+id/menu_distro"
-        android:enabled="true"
-        android:icon="@drawable/ic_install"
-        android:title="@string/nav_downloaded"
-        app:showAsAction="never" />
-    <item
-        android:id="@+id/menu_settings"
-        android:title="@string/nav_settings"
-        app:showAsAction="never" />
-    <item
-        android:id="@+id/menu_about"
-        android:title="@string/nav_info"
-        app:showAsAction="never" />
+        android:id="@+id/menu_more"
+        android:icon="@drawable/ic_dots_vertical"
+        android:title="@string/more_options"
+        app:iconTint="?android:textColorPrimary"
+        app:showAsAction="always" />
 </menu>

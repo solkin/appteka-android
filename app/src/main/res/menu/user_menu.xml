@@ -8,19 +8,9 @@
         app:iconTint="?android:textColorPrimary"
         app:showAsAction="ifRoom|withText" />
     <item
-        android:id="@+id/menu_settings"
-        android:title="@string/nav_settings" />
-    <item
-        android:id="@+id/menu_installed"
-        android:enabled="true"
-        android:icon="@drawable/ic_apps"
-        android:title="@string/nav_installed" />
-    <item
-        android:id="@+id/menu_distro"
-        android:enabled="true"
-        android:icon="@drawable/ic_install"
-        android:title="@string/nav_downloaded" />
-    <item
-        android:id="@+id/menu_about"
-        android:title="@string/nav_info" />
+        android:id="@+id/menu_more"
+        android:icon="@drawable/ic_dots_vertical"
+        android:title="@string/more_options"
+        app:iconTint="?android:textColorPrimary"
+        app:showAsAction="always" />
 </menu>

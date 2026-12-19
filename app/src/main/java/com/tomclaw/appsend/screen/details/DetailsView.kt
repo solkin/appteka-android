@@ -6,6 +6,7 @@ import android.content.Context
 import android.text.TextUtils
 import android.text.method.ScrollingMovementMethod
 import android.view.LayoutInflater
+import android.view.MenuItem
 import android.view.View
 import android.widget.ImageView
 import android.widget.LinearLayout
@@ -35,9 +36,11 @@ import com.tomclaw.appsend.screen.details.adapter.play.PlaySecurityStatus
 import com.tomclaw.appsend.dto.RejectionReason
 import com.tomclaw.appsend.uikit.reasons.ReasonsAdapter
 import com.tomclaw.appsend.util.applyBottomInsets
+import com.tomclaw.appsend.util.dismissOverflowPopupMenu
 import com.tomclaw.appsend.util.hide
 import com.tomclaw.appsend.util.hideWithAlphaAnimation
 import com.tomclaw.appsend.util.show
+import com.tomclaw.appsend.util.showOverflowPopupMenu
 import com.tomclaw.appsend.util.showWithAlphaAnimation
 import io.reactivex.rxjava3.core.Observable
 
@@ -244,21 +247,17 @@ class DetailsViewImpl(
 
     private var aiReviewReasonText: String? = null
 
+    private var overflowState: DetailsOverflowState? = null
+
     init {
         toolbar.setNavigationOnClickListener { navigationRelay.accept(Unit) }
         toolbar.setOnMenuItemClickListener { item ->
-            when (item.itemId) {
-                R.id.share -> shareRelay.accept(Unit)
-                R.id.edit_meta -> editRelay.accept(Unit)
-                R.id.unpublish -> unpublishRelay.accept(Unit)
-                R.id.unlink -> unlinkRelay.accept(Unit)
-                R.id.delete -> deleteRelay.accept(false)
-                R.id.abuse -> abuseRelay.accept(Unit)
-                R.id.mark_favorite -> favoriteRelay.accept(true)
-                R.id.unmark_favorite -> favoriteRelay.accept(false)
-                R.id.install_existing -> installExistingRelay.accept(Unit)
+            if (item.itemId == R.id.menu_more) {
+                showOverflowMenu()
+                true
+            } else {
+                handleMenuItem(item)
             }
-            true
         }
 
         swipeRefresh.setOnRefreshListener {
@@ -526,38 +525,73 @@ class DetailsViewImpl(
         canDelete: Boolean,
         installExistingTitle: String?
     ) {
+        overflowState = DetailsOverflowState(
+            canEdit = canEdit,
+            canUnlink = canUnlink,
+            canUnpublish = canUnpublish,
+            canDelete = canDelete,
+            installExistingTitle = installExistingTitle,
+        )
         toolbar.menu.clear()
         toolbar.inflateMenu(R.menu.details_menu)
-        if (installExistingTitle != null) {
-            toolbar.menu.findItem(R.id.install_existing)?.title = installExistingTitle
-        } else {
-            toolbar.menu.removeItem(R.id.install_existing)
-        }
         if (isFavorite) {
             toolbar.menu.removeItem(R.id.mark_favorite)
         } else {
             toolbar.menu.removeItem(R.id.unmark_favorite)
         }
-        if (!canEdit) {
-            toolbar.menu.removeItem(R.id.edit_meta)
-        }
-        if (!canUnlink) {
-            toolbar.menu.removeItem(R.id.unlink)
-        }
-        if (!canUnpublish) {
-            toolbar.menu.removeItem(R.id.unpublish)
-        }
-        if (!canDelete) {
-            toolbar.menu.removeItem(R.id.delete)
-        } else {
-            toolbar.menu.removeItem(R.id.abuse)
-        }
         toolbar.invalidateMenu()
     }
 
     override fun hideMenu() {
+        overflowState = null
+        toolbar.dismissOverflowPopupMenu()
         toolbar.menu.clear()
         toolbar.invalidateMenu()
+    }
+
+    private fun showOverflowMenu() {
+        val state = overflowState ?: return
+        toolbar.showOverflowPopupMenu(
+            menuRes = R.menu.details_overflow_menu,
+            prepare = { menu ->
+                if (state.installExistingTitle != null) {
+                    menu.findItem(R.id.install_existing)?.title = state.installExistingTitle
+                } else {
+                    menu.removeItem(R.id.install_existing)
+                }
+                if (!state.canEdit) {
+                    menu.removeItem(R.id.edit_meta)
+                }
+                if (!state.canUnlink) {
+                    menu.removeItem(R.id.unlink)
+                }
+                if (!state.canUnpublish) {
+                    menu.removeItem(R.id.unpublish)
+                }
+                if (!state.canDelete) {
+                    menu.removeItem(R.id.delete)
+                } else {
+                    menu.removeItem(R.id.abuse)
+                }
+            },
+            onItemClick = ::handleMenuItem,
+        )
+    }
+
+    private fun handleMenuItem(item: MenuItem): Boolean {
+        when (item.itemId) {
+            R.id.share -> shareRelay.accept(Unit)
+            R.id.edit_meta -> editRelay.accept(Unit)
+            R.id.unpublish -> unpublishRelay.accept(Unit)
+            R.id.unlink -> unlinkRelay.accept(Unit)
+            R.id.delete -> deleteRelay.accept(false)
+            R.id.abuse -> abuseRelay.accept(Unit)
+            R.id.mark_favorite -> favoriteRelay.accept(true)
+            R.id.unmark_favorite -> favoriteRelay.accept(false)
+            R.id.install_existing -> installExistingRelay.accept(Unit)
+            else -> return false
+        }
+        return true
     }
 
     override fun showModeration() {
@@ -780,10 +814,19 @@ class DetailsViewImpl(
     override fun abiDownloadConfirmClicks(): Observable<Unit> = abiDownloadConfirmRelay
 
     override fun onDismiss() {
+        toolbar.dismissOverflowPopupMenu()
         dialog?.dismiss()
     }
 
 }
+
+private data class DetailsOverflowState(
+    val canEdit: Boolean,
+    val canUnlink: Boolean,
+    val canUnpublish: Boolean,
+    val canDelete: Boolean,
+    val installExistingTitle: String?,
+)
 
 private const val DURATION_MEDIUM = 300L
 private const val DURATION_SHORT = 150L

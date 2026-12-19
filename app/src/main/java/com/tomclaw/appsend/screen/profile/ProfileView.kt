@@ -16,9 +16,11 @@ import com.tomclaw.appsend.R
 import com.tomclaw.appsend.dto.Badge
 import com.tomclaw.appsend.uikit.badges.BadgeBottomSheet
 import com.tomclaw.appsend.util.applyBottomInsets
+import com.tomclaw.appsend.util.dismissOverflowPopupMenu
 import com.tomclaw.appsend.util.hide
 import com.tomclaw.appsend.util.hideWithAlphaAnimation
 import com.tomclaw.appsend.util.show
+import com.tomclaw.appsend.util.showOverflowPopupMenu
 import com.tomclaw.appsend.util.showWithAlphaAnimation
 import io.reactivex.rxjava3.core.Observable
 
@@ -98,7 +100,17 @@ class ProfileViewImpl(
         toolbar.setOnMenuItemClickListener { item ->
             when (item.itemId) {
                 R.id.share -> shareRelay.accept(Unit)
-                R.id.eliminate -> eliminateRelay.accept(false)
+                R.id.menu_more -> toolbar.showOverflowPopupMenu(
+                    menuRes = R.menu.profile_overflow_menu,
+                    onItemClick = { popupItem ->
+                        if (popupItem.itemId == R.id.eliminate) {
+                            eliminateRelay.accept(false)
+                            true
+                        } else {
+                            false
+                        }
+                    },
+                )
             }
             true
         }
@@ -137,12 +149,13 @@ class ProfileViewImpl(
         toolbar.menu.clear()
         toolbar.inflateMenu(R.menu.profile_menu)
         if (!canEliminate) {
-            toolbar.menu.removeItem(R.id.eliminate)
+            toolbar.menu.removeItem(R.id.menu_more)
         }
         toolbar.invalidateMenu()
     }
 
     override fun hideMenu() {
+        toolbar.dismissOverflowPopupMenu()
         toolbar.menu.clear()
         toolbar.invalidateMenu()
     }

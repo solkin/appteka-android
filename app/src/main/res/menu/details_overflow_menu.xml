@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<menu xmlns:android="http://schemas.android.com/apk/res/android">
+    <item
+        android:id="@+id/install_existing"
+        android:icon="@drawable/ic_download"
+        android:title="@string/reinstall" />
+    <item
+        android:id="@+id/edit_meta"
+        android:icon="@drawable/ic_edit"
+        android:title="@string/edit_meta" />
+    <item
+        android:id="@+id/unpublish"
+        android:icon="@drawable/ic_delete"
+        android:title="@string/unpublish_file" />
+    <item
+        android:id="@+id/unlink"
+        android:icon="@drawable/ic_block"
+        android:title="@string/unlink_file" />
+    <item
+        android:id="@+id/delete"
+        android:icon="@drawable/ic_delete_forever"
+        android:title="@string/delete_from_store" />
+    <item
+        android:id="@+id/abuse"
+        android:icon="@drawable/ic_alert"
+        android:title="@string/abuse" />
+</menu>

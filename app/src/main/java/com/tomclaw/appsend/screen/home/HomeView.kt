@@ -21,8 +21,10 @@ import com.tomclaw.appsend.util.applyBottomInsets
 import com.tomclaw.appsend.util.applyBottomInsetsAsMargin
 import com.tomclaw.appsend.util.applyBottomMarginForView
 import com.tomclaw.appsend.util.clicks
+import com.tomclaw.appsend.util.dismissOverflowPopupMenu
 import com.tomclaw.appsend.util.hide
 import com.tomclaw.appsend.util.show
+import com.tomclaw.appsend.util.showOverflowPopupMenu
 import io.reactivex.rxjava3.core.Observable
 
 interface HomeView {
@@ -134,7 +136,7 @@ class HomeViewImpl(view: View) : HomeView {
 
     private var installedUpdatesBadge: BadgeDrawable? = null
     private var installedUpdatesCount: Int = 0
-    private var isStoreToolbar: Boolean = false
+    private var currentToolbarMode: ToolbarMode = ToolbarMode.NONE
 
     private val storeRelay = PublishRelay.create<Unit>()
     private val feedRelay = PublishRelay.create<Unit>()
@@ -156,15 +158,20 @@ class HomeViewImpl(view: View) : HomeView {
 
     init {
         toolbar.setOnMenuItemClickListener { item ->
-            when (item.itemId) {
-                R.id.menu_search -> searchRelay.accept(Unit)
-                R.id.menu_share -> profileShareRelay.accept(Unit)
-                R.id.menu_installed -> installedRelay.accept(Unit)
-                R.id.menu_distro -> distroRelay.accept(Unit)
-                R.id.menu_settings -> settingsRelay.accept(Unit)
-                R.id.menu_about -> aboutRelay.accept(Unit)
+            if (item.itemId == R.id.menu_more) {
+                toolbar.showOverflowPopupMenu(
+                    menuRes = R.menu.home_overflow_menu,
+                    prepare = { menu ->
+                        if (currentToolbarMode == ToolbarMode.STORE) {
+                            menu.removeItem(R.id.menu_installed)
+                        }
+                    },
+                    onItemClick = ::handleMenuItem,
+                )
+                true
+            } else {
+                handleMenuItem(item)
             }
-            true
         }
 
         bottomNavigation.setOnItemSelectedListener { item: MenuItem ->
@@ -197,7 +204,22 @@ class HomeViewImpl(view: View) : HomeView {
         createChatButton.applyBottomInsetsAsMargin()
     }
 
+    private fun handleMenuItem(item: MenuItem): Boolean {
+        when (item.itemId) {
+            R.id.menu_search -> searchRelay.accept(Unit)
+            R.id.menu_share -> profileShareRelay.accept(Unit)
+            R.id.menu_installed -> installedRelay.accept(Unit)
+            R.id.menu_distro -> distroRelay.accept(Unit)
+            R.id.menu_settings -> settingsRelay.accept(Unit)
+            R.id.menu_about -> aboutRelay.accept(Unit)
+            else -> return false
+        }
+        return true
+    }
+
     override fun showStoreToolbar() {
+        if (currentToolbarMode == ToolbarMode.STORE) return
+        toolbar.dismissOverflowPopupMenu()
         detachInstalledUpdatesBadge()
         with(toolbar) {
             setTitle(R.string.tab_store)
@@ -205,7 +227,7 @@ class HomeViewImpl(view: View) : HomeView {
             inflateMenu(R.menu.store_menu)
             invalidateMenu()
         }
-        isStoreToolbar = true
+        currentToolbarMode = ToolbarMode.STORE
         syncInstalledUpdatesBadge()
         // Filters are part of the store's chrome, so they come and go
         // with its title and menu. The store screen owns what they do;
@@ -214,8 +236,10 @@ class HomeViewImpl(view: View) : HomeView {
     }
 
     override fun showFeedToolbar() {
+        if (currentToolbarMode == ToolbarMode.FEED) return
+        toolbar.dismissOverflowPopupMenu()
         detachInstalledUpdatesBadge()
-        isStoreToolbar = false
+        currentToolbarMode = ToolbarMode.FEED
         with(toolbar) {
             setTitle(R.string.tab_feed)
             menu.clear()
@@ -226,8 +250,10 @@ class HomeViewImpl(view: View) : HomeView {
     }
 
     override fun showDiscussToolbar() {
+        if (currentToolbarMode == ToolbarMode.DISCUSS) return
+        toolbar.dismissOverflowPopupMenu()
         detachInstalledUpdatesBadge()
-        isStoreToolbar = false
+        currentToolbarMode = ToolbarMode.DISCUSS
         with(toolbar) {
             setTitle(R.string.tab_discuss)
             menu.clear()
@@ -238,8 +264,10 @@ class HomeViewImpl(view: View) : HomeView {
     }
 
     override fun showProfileToolbar() {
+        if (currentToolbarMode == ToolbarMode.PROFILE) return
+        toolbar.dismissOverflowPopupMenu()
         detachInstalledUpdatesBadge()
-        isStoreToolbar = false
+        currentToolbarMode = ToolbarMode.PROFILE
         with(toolbar) {
             setTitle(R.string.tab_profile)
             menu.clear()
@@ -321,7 +349,7 @@ class HomeViewImpl(view: View) : HomeView {
             }
             badge.number = installedUpdatesCount
             badge.isVisible = true
-            if (isStoreToolbar) {
+            if (currentToolbarMode == ToolbarMode.STORE) {
                 BadgeUtils.attachBadgeDrawable(badge, toolbar, R.id.menu_installed)
             }
         } else {
@@ -424,4 +452,12 @@ class HomeViewImpl(view: View) : HomeView {
 
     override fun tabReselectClicks(): Observable<Unit> = tabReselectRelay
 
+}
+
+private enum class ToolbarMode {
+    NONE,
+    STORE,
+    FEED,
+    DISCUSS,
+    PROFILE,
 }
