@@ -4,8 +4,12 @@ import android.view.MenuItem
 import android.view.View
 import android.widget.Button
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
+import androidx.annotation.OptIn
 import androidx.appcompat.widget.Toolbar
 import androidx.core.view.isVisible
+import com.google.android.material.badge.BadgeDrawable
+import com.google.android.material.badge.BadgeUtils
+import com.google.android.material.badge.ExperimentalBadgeUtils
 import com.google.android.material.bottomnavigation.BottomNavigationView
 import com.google.android.material.floatingactionbutton.FloatingActionButton
 import com.google.android.material.snackbar.Snackbar
@@ -43,11 +47,15 @@ interface HomeView {
 
     fun showModerationBadge(count: Int)
 
+    fun showInstalledUpdatesBadge(count: Int)
+
     fun hideUnreadBadge()
 
     fun hideFeedBadge()
 
     fun hideModerationBadge()
+
+    fun hideInstalledUpdatesBadge()
 
     fun showUpdateBlock()
 
@@ -124,6 +132,10 @@ class HomeViewImpl(view: View) : HomeView {
     private val updateButton: Button = view.findViewById(R.id.update)
     private val laterButton: Button = view.findViewById(R.id.update_later)
 
+    private var installedUpdatesBadge: BadgeDrawable? = null
+    private var installedUpdatesCount: Int = 0
+    private var isStoreToolbar: Boolean = false
+
     private val storeRelay = PublishRelay.create<Unit>()
     private val feedRelay = PublishRelay.create<Unit>()
     private val discussRelay = PublishRelay.create<Unit>()
@@ -186,12 +198,15 @@ class HomeViewImpl(view: View) : HomeView {
     }
 
     override fun showStoreToolbar() {
+        detachInstalledUpdatesBadge()
         with(toolbar) {
             setTitle(R.string.tab_store)
             menu.clear()
             inflateMenu(R.menu.store_menu)
             invalidateMenu()
         }
+        isStoreToolbar = true
+        syncInstalledUpdatesBadge()
         // Filters are part of the store's chrome, so they come and go
         // with its title and menu. The store screen owns what they do;
         // the app bar only owns where they sit.
@@ -199,6 +214,8 @@ class HomeViewImpl(view: View) : HomeView {
     }
 
     override fun showFeedToolbar() {
+        detachInstalledUpdatesBadge()
+        isStoreToolbar = false
         with(toolbar) {
             setTitle(R.string.tab_feed)
             menu.clear()
@@ -209,6 +226,8 @@ class HomeViewImpl(view: View) : HomeView {
     }
 
     override fun showDiscussToolbar() {
+        detachInstalledUpdatesBadge()
+        isStoreToolbar = false
         with(toolbar) {
             setTitle(R.string.tab_discuss)
             menu.clear()
@@ -219,6 +238,8 @@ class HomeViewImpl(view: View) : HomeView {
     }
 
     override fun showProfileToolbar() {
+        detachInstalledUpdatesBadge()
+        isStoreToolbar = false
         with(toolbar) {
             setTitle(R.string.tab_profile)
             menu.clear()
@@ -261,6 +282,11 @@ class HomeViewImpl(view: View) : HomeView {
         }
     }
 
+    override fun showInstalledUpdatesBadge(count: Int) {
+        installedUpdatesCount = count
+        syncInstalledUpdatesBadge()
+    }
+
     override fun hideUnreadBadge() {
         bottomNavigation.getBadge(R.id.nav_discuss)?.apply {
             clearNumber()
@@ -279,6 +305,38 @@ class HomeViewImpl(view: View) : HomeView {
         bottomNavigation.getBadge(R.id.nav_profile)?.apply {
             clearNumber()
             isVisible = false
+        }
+    }
+
+    override fun hideInstalledUpdatesBadge() {
+        installedUpdatesCount = 0
+        syncInstalledUpdatesBadge()
+    }
+
+    @OptIn(ExperimentalBadgeUtils::class)
+    private fun syncInstalledUpdatesBadge() {
+        if (installedUpdatesCount > 0) {
+            val badge = installedUpdatesBadge ?: BadgeDrawable.create(context).also {
+                installedUpdatesBadge = it
+            }
+            badge.number = installedUpdatesCount
+            badge.isVisible = true
+            if (isStoreToolbar) {
+                BadgeUtils.attachBadgeDrawable(badge, toolbar, R.id.menu_installed)
+            }
+        } else {
+            installedUpdatesBadge?.apply {
+                clearNumber()
+                isVisible = false
+            }
+            detachInstalledUpdatesBadge()
+        }
+    }
+
+    @OptIn(ExperimentalBadgeUtils::class)
+    private fun detachInstalledUpdatesBadge() {
+        installedUpdatesBadge?.let { badge ->
+            BadgeUtils.detachBadgeDrawable(badge, toolbar, R.id.menu_installed)
         }
     }
 

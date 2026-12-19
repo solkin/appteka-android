@@ -20,13 +20,12 @@ import com.tomclaw.appsend.screen.installed.AppConverterImpl
 import com.tomclaw.appsend.screen.installed.AppsResourceProvider
 import com.tomclaw.appsend.screen.installed.AppsResourceProviderImpl
 import com.tomclaw.appsend.screen.installed.InstalledInfoProvider
-import com.tomclaw.appsend.screen.installed.InstalledInfoProviderImpl
 import com.tomclaw.appsend.screen.installed.InstalledInteractor
 import com.tomclaw.appsend.screen.installed.InstalledInteractorImpl
 import com.tomclaw.appsend.screen.installed.InstalledPreferencesProvider
-import com.tomclaw.appsend.screen.installed.InstalledPreferencesProviderImpl
 import com.tomclaw.appsend.screen.installed.InstalledPresenter
 import com.tomclaw.appsend.screen.installed.InstalledPresenterImpl
+import com.tomclaw.appsend.screen.installed.InstalledUpdatesProvider
 import com.tomclaw.appsend.screen.installed.adapter.app.AppItemBlueprint
 import com.tomclaw.appsend.screen.installed.adapter.app.AppItemPresenter
 import com.tomclaw.appsend.util.PackageObserver
@@ -50,6 +49,7 @@ class InstalledModule(
     internal fun providePresenter(
         preferencesProvider: InstalledPreferencesProvider,
         interactor: InstalledInteractor,
+        updatesProvider: InstalledUpdatesProvider,
         apkStorage: ApkStorage,
         adapterPresenter: Lazy<AdapterPresenter>,
         appConverter: AppConverter,
@@ -62,6 +62,7 @@ class InstalledModule(
         picker,
         preferencesProvider,
         interactor,
+        updatesProvider,
         apkStorage,
         adapterPresenter,
         appConverter,
@@ -101,18 +102,6 @@ class InstalledModule(
     @PerActivity
     internal fun provideAbiResourceProvider(device: DeviceInfo): AbiResourceProvider {
         return AbiResourceProviderImpl(context.resources, device)
-    }
-
-    @Provides
-    @PerActivity
-    internal fun provideInstalledInfoProvider(): InstalledInfoProvider {
-        return InstalledInfoProviderImpl(context.packageManager)
-    }
-
-    @Provides
-    @PerActivity
-    internal fun provideInstalledPreferencesProvider(): InstalledPreferencesProvider {
-        return InstalledPreferencesProviderImpl(context)
     }
 
     @Provides

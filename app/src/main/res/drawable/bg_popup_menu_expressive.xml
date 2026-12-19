@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Material 3 Expressive popup menu container: large rounded corners (16dp)
+    on colorSurfaceContainer with vertical padding so item ripples stay
+    clear of the corner curve.
+-->
+<shape xmlns:android="http://schemas.android.com/apk/res/android">
+    <solid android:color="?attr/colorSurfaceContainer" />
+    <corners android:radius="16dp" />
+    <padding
+        android:top="8dp"
+        android:bottom="8dp" />
+</shape>

@@ -8,19 +8,24 @@
         app:iconTint="?android:textColorPrimary"
         app:showAsAction="ifRoom|collapseActionView" />
     <item
-        android:id="@+id/menu_settings"
-        android:title="@string/nav_settings" />
-    <item
         android:id="@+id/menu_installed"
         android:enabled="true"
-        android:icon="@drawable/ic_apps"
-        android:title="@string/nav_installed" />
+        android:icon="@drawable/ic_installed_apps"
+        android:title="@string/nav_installed"
+        app:iconTint="?android:textColorPrimary"
+        app:showAsAction="always" />
     <item
         android:id="@+id/menu_distro"
         android:enabled="true"
         android:icon="@drawable/ic_install"
-        android:title="@string/nav_downloaded" />
+        android:title="@string/nav_downloaded"
+        app:showAsAction="never" />
+    <item
+        android:id="@+id/menu_settings"
+        android:title="@string/nav_settings"
+        app:showAsAction="never" />
     <item
         android:id="@+id/menu_about"
-        android:title="@string/nav_info" />
+        android:title="@string/nav_info"
+        app:showAsAction="never" />
 </menu>

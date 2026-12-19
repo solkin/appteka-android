@@ -17,3 +17,14 @@ data class InstalledUpdates(
     }
 
 }
+
+/** True while [skippedVerCode] suppresses [updateVerCode] for an app at [installedVerCode]. */
+fun isUpdateSkipped(installedVerCode: Long, updateVerCode: Int, skippedVerCode: Int?): Boolean =
+    skippedVerCode != null &&
+        updateVerCode <= skippedVerCode &&
+        installedVerCode < skippedVerCode
+
+/** True once [skippedVerCode] is obsolete because the app caught up or a newer build arrived. */
+fun isSkipStale(installedVerCode: Long, updateVerCode: Int?, skippedVerCode: Int?): Boolean =
+    skippedVerCode != null &&
+        (installedVerCode >= skippedVerCode || (updateVerCode != null && updateVerCode > skippedVerCode))

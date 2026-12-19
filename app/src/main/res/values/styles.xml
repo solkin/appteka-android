@@ -198,6 +198,9 @@
         <item name="materialCardViewStyle">@style/Widget.Material3.CardView.Elevated</item>
         <item name="appBarLayoutStyle">@style/AppBarLayoutStyle</item>
         <item name="bottomNavigationStyle">@style/DefaultBottomNavStyle</item>
+        <item name="popupMenuBackground">@drawable/bg_popup_menu_expressive</item>
+        <item name="popupMenuStyle">@style/Widget.Appteka.PopupMenu</item>
+        <item name="actionOverflowMenuStyle">@style/Widget.Appteka.PopupMenu.Overflow</item>
     </style>
 
     <!-- Preference Themes -->
@@ -282,7 +285,32 @@
         <item name="android:fitsSystemWindows">true</item>
     </style>
 
-    <style name="AppTheme.PopupOverlay" parent="ThemeOverlay.Material3" />
+    <!-- Material 3 Expressive toolbar overflow & popup menu overlay -->
+    <style name="AppTheme.PopupOverlay" parent="ThemeOverlay.Material3Expressive">
+        <item name="popupMenuBackground">@drawable/bg_popup_menu_expressive</item>
+        <item name="popupMenuStyle">@style/Widget.Appteka.PopupMenu</item>
+        <item name="actionOverflowMenuStyle">@style/Widget.Appteka.PopupMenu.Overflow</item>
+        <item name="textAppearanceLargePopupMenu">@style/TextAppearance.Material3.BodyLarge</item>
+        <item name="textAppearanceSmallPopupMenu">@style/TextAppearance.Material3.BodyLarge</item>
+        <item name="android:listPreferredItemHeightSmall">48dp</item>
+        <item name="android:listPreferredItemPaddingStart">16dp</item>
+        <item name="android:listPreferredItemPaddingEnd">16dp</item>
+    </style>
+
+    <style name="Widget.Appteka.PopupMenu" parent="Widget.Material3.PopupMenu">
+        <item name="android:popupBackground">@drawable/bg_popup_menu_expressive</item>
+        <item name="android:popupElevation">@dimen/m3_menu_elevation</item>
+        <item name="android:dropDownVerticalOffset">4dp</item>
+    </style>
+
+    <style name="Widget.Appteka.PopupMenu.Overflow" parent="Widget.Material3.PopupMenu.Overflow">
+        <item name="overlapAnchor">false</item>
+        <item name="android:overlapAnchor">false</item>
+        <item name="android:popupBackground">@drawable/bg_popup_menu_expressive</item>
+        <item name="android:popupElevation">@dimen/m3_menu_elevation</item>
+        <item name="android:dropDownVerticalOffset">4dp</item>
+        <item name="android:dropDownHorizontalOffset">-8dp</item>
+    </style>
 
     <style name="Chat.Message" parent="android:Widget.TextView">
         <item name="android:layout_width">wrap_content</item>

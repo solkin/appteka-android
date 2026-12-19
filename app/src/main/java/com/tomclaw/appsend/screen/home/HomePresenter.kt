@@ -12,6 +12,8 @@ import com.tomclaw.appsend.dto.AppEntity
 import com.tomclaw.appsend.screen.home.api.ModerationData
 import com.tomclaw.appsend.screen.home.api.StartupResponse
 import com.tomclaw.appsend.screen.home.api.StatusResponse
+import com.tomclaw.appsend.screen.installed.InstalledUpdatesInteractor
+import com.tomclaw.appsend.screen.installed.InstalledUpdatesProvider
 import com.tomclaw.appsend.user.ModerationProvider
 import com.tomclaw.appsend.util.logDebug
 import io.reactivex.rxjava3.disposables.SerialDisposable
@@ -89,6 +91,8 @@ class HomePresenterImpl(
     private val moderationProvider: ModerationProvider,
     private val capabilitiesProvider: UserCapabilitiesProvider,
     private val capabilitiesInteractor: UserCapabilitiesInteractor,
+    private val updatesProvider: InstalledUpdatesProvider,
+    private val updatesInteractor: InstalledUpdatesInteractor,
     private val hostProvider: HostProvider,
     private val schedulers: SchedulersFactory,
     state: Bundle?
@@ -110,6 +114,7 @@ class HomePresenterImpl(
 
     private val subscriptions = CompositeDisposable()
     private val capabilitiesRequest = SerialDisposable()
+    private val updatesRequest = SerialDisposable()
 
     override fun attachView(view: HomeView) {
         this.view = view
@@ -143,6 +148,12 @@ class HomePresenterImpl(
             .subscribe { data ->
                 moderation = data
                 bindModeration()
+            }
+
+        subscriptions += updatesProvider.observeUpdatesCount()
+            .observeOn(schedulers.mainThread())
+            .subscribe { count ->
+                bindInstalledUpdates(count)
             }
 
         if (startupLoaded) {
@@ -245,6 +256,11 @@ class HomePresenterImpl(
                 { bindActionButtons() },
                 { logDebug("Home capabilities unavailable: ${it.javaClass.simpleName}") },
             ))
+        updatesRequest.set(updatesInteractor.refreshIfNeeded()
+            .subscribe(
+                {},
+                { logDebug("Installed updates unavailable: ${it.javaClass.simpleName}") },
+            ))
     }
 
     /**
@@ -334,6 +350,14 @@ class HomePresenterImpl(
         }
     }
 
+    private fun bindInstalledUpdates(count: Int) {
+        if (count > 0) {
+            view?.showInstalledUpdatesBadge(count)
+        } else {
+            view?.hideInstalledUpdatesBadge()
+        }
+    }
+
     private fun bindUpdate() {
         if (update != null) {
             view?.showUpdateBlock()
@@ -364,6 +388,7 @@ class HomePresenterImpl(
     override fun detachView() {
         subscriptions.clear()
         capabilitiesRequest.set(null)
+        updatesRequest.set(null)
         this.view = null
     }
 

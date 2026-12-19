@@ -41,6 +41,7 @@ class InstalledPresenterUpdateTest {
     private val openedApps = mutableListOf<String>()
     private val searchedApps = mutableListOf<String>()
     private val skippedPrefs = mutableMapOf<String, Int>()
+    private val updatesProvider = InstalledUpdatesProviderImpl()
     private val menuClicks = PublishSubject.create<Pair<Int, AppItem>>()
     private var lastUndo: (() -> Unit)? = null
     private var dialogShown: Boolean = false
@@ -129,6 +130,7 @@ class InstalledPresenterUpdateTest {
                 details(appId)
             }.subscribeOn(io)
         },
+        updatesProvider = updatesProvider,
         apkStorage = unused(),
         adapterPresenter = Lazy<AdapterPresenter> { adapter },
         appConverter = AppConverterImpl(),
@@ -247,9 +249,11 @@ class InstalledPresenterUpdateTest {
 
     @Test
     fun `skipping an update hides it, drops it below active updates, and undo restores it`() {
+        assertEquals(2, updatesProvider.getUpdatesCount())
         val firstBefore = item("first")
         menuClicks.onNext(Pair(MENU_SKIP_UPDATE, firstBefore))
 
+        assertEquals(1, updatesProvider.getUpdatesCount())
         assertEquals(2, skippedPrefs["first"])
         assertNull(item("first").update)
         assertEquals(2, item("first").skippedUpdate?.verCode)
@@ -264,6 +268,7 @@ class InstalledPresenterUpdateTest {
         assertEquals("Show 2", dialogUnskipTitle)
 
         lastUndo?.invoke()
+        assertEquals(2, updatesProvider.getUpdatesCount())
         assertFalse(skippedPrefs.containsKey("first"))
         assertEquals(2, item("first").update?.verCode)
         assertNull(item("first").skippedUpdate)

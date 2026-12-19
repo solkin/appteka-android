@@ -12,6 +12,8 @@ import com.tomclaw.appsend.screen.home.HomeInteractor
 import com.tomclaw.appsend.screen.home.HomeInteractorImpl
 import com.tomclaw.appsend.screen.home.HomePresenter
 import com.tomclaw.appsend.screen.home.HomePresenterImpl
+import com.tomclaw.appsend.screen.installed.InstalledUpdatesInteractor
+import com.tomclaw.appsend.screen.installed.InstalledUpdatesProvider
 import com.tomclaw.appsend.user.ModerationProvider
 import com.tomclaw.appsend.util.PerActivity
 import com.tomclaw.appsend.util.SchedulersFactory
@@ -35,6 +37,8 @@ class HomeModule(
         moderationProvider: ModerationProvider,
         capabilitiesProvider: UserCapabilitiesProvider,
         capabilitiesInteractor: UserCapabilitiesInteractor,
+        updatesProvider: InstalledUpdatesProvider,
+        updatesInteractor: InstalledUpdatesInteractor,
         hostProvider: HostProvider,
         schedulers: SchedulersFactory
     ): HomePresenter = HomePresenterImpl(
@@ -44,6 +48,8 @@ class HomeModule(
         moderationProvider,
         capabilitiesProvider,
         capabilitiesInteractor,
+        updatesProvider,
+        updatesInteractor,
         hostProvider,
         schedulers,
         state

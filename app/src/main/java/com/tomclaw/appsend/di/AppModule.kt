@@ -61,6 +61,14 @@ import com.tomclaw.appsend.install.SessionInstallMethod
 import com.tomclaw.appsend.install.SystemInstallMethod
 import com.tomclaw.appsend.screen.details.DetailsDeepLinkParser
 import com.tomclaw.appsend.screen.details.DetailsDeepLinkParserImpl
+import com.tomclaw.appsend.screen.installed.InstalledInfoProvider
+import com.tomclaw.appsend.screen.installed.InstalledInfoProviderImpl
+import com.tomclaw.appsend.screen.installed.InstalledPreferencesProvider
+import com.tomclaw.appsend.screen.installed.InstalledPreferencesProviderImpl
+import com.tomclaw.appsend.screen.installed.InstalledUpdatesInteractor
+import com.tomclaw.appsend.screen.installed.InstalledUpdatesInteractorImpl
+import com.tomclaw.appsend.screen.installed.InstalledUpdatesProvider
+import com.tomclaw.appsend.screen.installed.InstalledUpdatesProviderImpl
 import com.tomclaw.appsend.screen.profile.ProfileDeepLinkParser
 import com.tomclaw.appsend.screen.profile.ProfileDeepLinkParserImpl
 import com.tomclaw.appsend.upload.UploadManager
@@ -236,6 +244,43 @@ class AppModule(private val app: Application) {
     @Provides
     @Singleton
     internal fun provideModerationProvider(): ModerationProvider = ModerationProviderImpl()
+
+    @Provides
+    @Singleton
+    internal fun provideInstalledInfoProvider(
+        packageManager: PackageManager,
+    ): InstalledInfoProvider = InstalledInfoProviderImpl(packageManager)
+
+    @Provides
+    @Singleton
+    internal fun provideInstalledPreferencesProvider(
+        context: Context,
+    ): InstalledPreferencesProvider = InstalledPreferencesProviderImpl(context)
+
+    @Provides
+    @Singleton
+    internal fun provideInstalledUpdatesProvider(): InstalledUpdatesProvider =
+        InstalledUpdatesProviderImpl()
+
+    @Provides
+    @Singleton
+    internal fun provideInstalledUpdatesInteractor(
+        api: StoreApi,
+        locale: Locale,
+        infoProvider: InstalledInfoProvider,
+        preferencesProvider: InstalledPreferencesProvider,
+        packageObserver: PackageObserver,
+        updatesProvider: InstalledUpdatesProvider,
+        schedulers: SchedulersFactory,
+    ): InstalledUpdatesInteractor = InstalledUpdatesInteractorImpl(
+        api,
+        locale,
+        infoProvider,
+        preferencesProvider,
+        packageObserver,
+        updatesProvider,
+        schedulers,
+    )
 
     @Provides
     @Singleton

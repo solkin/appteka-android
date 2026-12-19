@@ -93,6 +93,7 @@ class InstalledPresenterImpl(
     private val picker: Boolean,
     private val preferencesProvider: InstalledPreferencesProvider,
     private val interactor: InstalledInteractor,
+    private val updatesProvider: InstalledUpdatesProvider,
     private val apkStorage: ApkStorage,
     private val adapterPresenter: Lazy<AdapterPresenter>,
     private val appConverter: AppConverter,
@@ -258,7 +259,8 @@ class InstalledPresenterImpl(
         // A newer load replaces the one in flight, so an older answer never
         // lands on top of it.
         appsRequest?.let { subscriptions.remove(it) }
-        val request = interactor.listInstalledApps(preferencesProvider.isShowSystemApps())
+        val showSystemApps = preferencesProvider.isShowSystemApps()
+        val request = interactor.listInstalledApps(showSystemApps)
             .flatMap { installed ->
                 val installedMap = installed.associate { it.packageName to it.verCode }
                 val certsMap = installed
@@ -276,14 +278,18 @@ class InstalledPresenterImpl(
             }
             .doAfterTerminate { onReady() }
             .subscribe(
-                { onLoaded(it.first, it.second) },
+                { onLoaded(it.first, it.second, showSystemApps) },
                 { onError(it) }
             )
         appsRequest = request
         subscriptions += request
     }
 
-    private fun onLoaded(entities: List<InstalledAppEntity>, updates: InstalledUpdates) {
+    private fun onLoaded(
+        entities: List<InstalledAppEntity>,
+        updates: InstalledUpdates,
+        showSystemApps: Boolean,
+    ) {
         isError = false
         val updatesMap = updates.entries.associateBy { it.packageName }
         val otherEditionsMap = updates.otherEditions.associateBy { it.packageName }
@@ -292,15 +298,11 @@ class InstalledPresenterImpl(
             .map { entity ->
                 val serverUpdate = updatesMap[entity.packageName]
                 val skippedVerCode = skippedMap[entity.packageName]
-                if (skippedVerCode != null &&
-                    (entity.verCode >= skippedVerCode || (serverUpdate != null && serverUpdate.verCode > skippedVerCode))
-                ) {
+                if (isSkipStale(entity.verCode, serverUpdate?.verCode, skippedVerCode)) {
                     preferencesProvider.clearSkippedUpdate(entity.packageName)
                 }
-                val isSkipped = skippedVerCode != null &&
-                    serverUpdate != null &&
-                    serverUpdate.verCode <= skippedVerCode &&
-                    entity.verCode < skippedVerCode
+                val isSkipped = serverUpdate != null &&
+                    isUpdateSkipped(entity.verCode, serverUpdate.verCode, skippedVerCode)
                 appConverter.convert(
                     appEntity = entity,
                     update = serverUpdate.takeUnless { isSkipped },
@@ -318,6 +320,7 @@ class InstalledPresenterImpl(
         }
 
         this.items = newItems
+        publishActiveUpdates(newItems, showSystemApps, markChecked = true)
         observeUpdates()
     }
 
@@ -351,6 +354,7 @@ class InstalledPresenterImpl(
                 item
             }
         }?.let(::sortItems)
+        this.items?.let { publishActiveUpdates(it, preferencesProvider.isShowSystemApps(), markChecked = false) }
         observeUpdates()
         onReady()
         view?.showUpdateSkippedSnackbar(resourceProvider.updateSkippedMessage(update.verName)) {
@@ -372,8 +376,21 @@ class InstalledPresenterImpl(
                 item
             }
         }?.let(::sortItems)
+        this.items?.let { publishActiveUpdates(it, preferencesProvider.isShowSystemApps(), markChecked = false) }
         observeUpdates()
         onReady()
+    }
+
+    private fun publishActiveUpdates(
+        items: List<AppItem>,
+        showSystemApps: Boolean,
+        markChecked: Boolean,
+    ) {
+        if (picker) return
+        val active = items.mapNotNull { item ->
+            item.update?.let { item.packageName to it.verCode }
+        }.toMap()
+        updatesProvider.setUpdates(active, showSystemApps, markChecked)
     }
 
     /**
