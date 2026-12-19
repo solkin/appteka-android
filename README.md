@@ -1,4 +1,4 @@
-# <img src="app/src/main/ic_launcher-web.png" alt="" width="36" height="36" align="absmiddle"> Appteka
+# <img src="app/src/main/ic_launcher-web.png" alt="" width="48" height="48" align="absmiddle"> Appteka
 
 Android client for [Appteka](https://appteka.store), an open marketplace for Android apps from indie developers and the community.
 
