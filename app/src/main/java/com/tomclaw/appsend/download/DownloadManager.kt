@@ -1,6 +1,7 @@
 package com.tomclaw.appsend.download
 
 import com.jakewharton.rxrelay3.BehaviorRelay
+import com.tomclaw.appsend.core.HostProvider
 import com.tomclaw.appsend.core.ProxyConfigProvider
 import com.tomclaw.appsend.core.UserAgentProvider
 import com.tomclaw.appsend.util.FileHelper.escapeFileSymbols
@@ -47,6 +48,7 @@ class DownloadManagerImpl(
     private val cookieJar: CookieJar,
     private val proxyConfigProvider: ProxyConfigProvider,
     private val userAgentProvider: UserAgentProvider,
+    private val hostProvider: HostProvider,
 ) : DownloadManager {
 
     private val executor = Executors.newSingleThreadExecutor()
@@ -188,8 +190,9 @@ class DownloadManagerImpl(
 
             // Check for existing partial file for resume
             var downloadedBytes = apkStorage.getTmpSize(fileName)
+            val targetUrl = hostProvider.rewriteUrl(url)
 
-            connection = openConnection(url, downloadedBytes, proxy)
+            connection = openConnection(targetUrl, downloadedBytes, proxy)
 
             // The partial file is no longer something to resume from: it already
             // covers the whole resource, or the resource changed under it. Only
@@ -200,7 +203,7 @@ class DownloadManagerImpl(
                 connection.disconnect()
                 apkStorage.deleteTmp(fileName)
                 downloadedBytes = 0L
-                connection = openConnection(url, downloadedBytes, proxy)
+                connection = openConnection(targetUrl, downloadedBytes, proxy)
             }
 
             val responseCode = connection.responseCode

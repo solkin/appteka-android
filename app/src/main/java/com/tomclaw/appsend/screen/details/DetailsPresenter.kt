@@ -653,7 +653,11 @@ class DetailsPresenterImpl(
             return
         }
         // Sign-in prompts are a normal state, only the rest is worth a report
-        ex.filterUnauthorizedErrors({ view?.showUnauthorizedError() }) {
+        ex.filterUnauthorizedErrors({
+            view?.hideMenu()
+            view?.showContent()
+            view?.showUnauthorizedError()
+        }) {
             bananalytics.trackException(ex, mapOf("screen" to "details", "appId" to appId.orEmpty()))
             view?.hideMenu()
             view?.showContent()

@@ -2,7 +2,7 @@ package com.tomclaw.appsend.screen.rate
 
 import android.os.Bundle
 import com.tomclaw.appsend.categories.DEFAULT_LOCALE
-import com.tomclaw.appsend.core.HOST_URL
+import com.tomclaw.appsend.core.HostProvider
 import com.tomclaw.appsend.user.api.UserBrief
 import com.tomclaw.appsend.util.SchedulersFactory
 import com.tomclaw.appsend.util.filterCapabilityErrors
@@ -45,6 +45,7 @@ class RatePresenterImpl(
     private val interactor: RateInteractor,
     private val locale: Locale,
     private val resourceProvider: RateResourceProvider,
+    private val hostProvider: HostProvider,
     private val schedulers: SchedulersFactory,
     state: Bundle?
 ) : RatePresenter {
@@ -166,7 +167,7 @@ class RatePresenterImpl(
     }
 
     private fun onShare() {
-        val url = "$HOST_URL/app/$appId#review"
+        val url = "${hostProvider.getBaseUrl()}/app/$appId#review"
         router?.openShare(
             title = resourceProvider.shareTitle(),
             text = url

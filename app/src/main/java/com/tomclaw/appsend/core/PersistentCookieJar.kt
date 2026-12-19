@@ -15,8 +15,16 @@ import com.tomclaw.appsend.util.logDebug
  * overwrites when it re-sets one. A response setting a single cookie has to
  * leave the rest of the jar alone, and a request only gets the cookies that
  * were issued for it.
+ *
+ * When [isStoreHost] is supplied, cookies issued on any trusted store host
+ * (primary domain or mirror) are shared across all trusted store hosts so
+ * mirror failover preserves the user's session, while never leaking to CDN or
+ * third-party hosts.
  */
-class PersistentCookieJar(filesDir: File) : CookieJar {
+class PersistentCookieJar(
+    filesDir: File,
+    private val isStoreHost: (String) -> Boolean = { false },
+) : CookieJar {
 
     private val db = File(filesDir, "cookies.dat")
     private var loaded = false
@@ -26,7 +34,23 @@ class PersistentCookieJar(filesDir: File) : CookieJar {
     override fun saveFromResponse(url: HttpUrl, cookies: List<Cookie>) {
         ensureLoaded()
         val now = System.currentTimeMillis()
+        val storeOrigin = isStoreHost(url.host)
         cookies.forEach { cookie ->
+            if (storeOrigin && isStoreHost(cookie.domain)) {
+                // Keep one canonical entry per (name, path) across mirrors so
+                // logout or session rotation on a mirror also drops stale
+                // copies saved under another mirror domain.
+                val iter = cache.entries.iterator()
+                while (iter.hasNext()) {
+                    val existing = iter.next().value
+                    if (existing.name == cookie.name &&
+                        existing.path == cookie.path &&
+                        isStoreHost(existing.domain)
+                    ) {
+                        iter.remove()
+                    }
+                }
+            }
             // A Set-Cookie that is already expired is how the server drops one,
             // and that is the only expiry we act on — see loadForRequest
             if (cookie.expiresAt <= now) {
@@ -47,7 +71,39 @@ class PersistentCookieJar(filesDir: File) : CookieJar {
         // every request while the cookie keeps the date stamped at login, so
         // evicting on it here logs an active user out for good — as would a
         // device clock that runs fast.
-        return cache.values.filter { it.matches(url) }
+        if (!isStoreHost(url.host)) {
+            return cache.values.filter { it.matches(url) }
+        }
+        val byNamePath = LinkedHashMap<Pair<String, String>, Cookie>()
+        // Exact host matches first, then mirror-equivalent store cookies.
+        cache.values.forEach { cookie ->
+            if (cookie.matches(url)) {
+                byNamePath[cookie.name to cookie.path] = cookie
+            }
+        }
+        cache.values.forEach { cookie ->
+            val key = cookie.name to cookie.path
+            if (key !in byNamePath && matchesMirrorStoreUrl(cookie, url)) {
+                byNamePath[key] = cookie
+            }
+        }
+        return byNamePath.values.toList()
+    }
+
+    private fun matchesMirrorStoreUrl(cookie: Cookie, url: HttpUrl): Boolean {
+        if (!isStoreHost(cookie.domain)) return false
+        if (cookie.secure && !url.isHttps) return false
+        return pathMatches(url, cookie.path)
+    }
+
+    private fun pathMatches(url: HttpUrl, path: String): Boolean {
+        val urlPath = url.encodedPath
+        if (urlPath == path) return true
+        if (urlPath.startsWith(path)) {
+            if (path.endsWith("/")) return true
+            if (urlPath[path.length] == '/') return true
+        }
+        return false
     }
 
     private fun ensureLoaded() {

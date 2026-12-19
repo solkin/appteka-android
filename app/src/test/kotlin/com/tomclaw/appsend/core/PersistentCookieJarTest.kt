@@ -114,6 +114,40 @@ class PersistentCookieJarTest {
         assertEquals(listOf("session"), jar.loadForRequest(uploadUrl).map { it.name })
     }
 
+    @Test
+    fun `session cookie carries over across trusted mirrors without leaking to CDN or third parties`() {
+        val storeHosts = setOf("appteka.store", "mirror.example")
+        val jar = PersistentCookieJar(folder.newFolder(), isStoreHost = { it in storeHosts })
+        val mirrorUrl = "https://mirror.example/api/1/app/list".toHttpUrl()
+        val mirrorCdnUrl = "https://cdn.mirror.example/sha1/app.apk".toHttpUrl()
+
+        val hostOnlySession = Cookie.Builder()
+            .name("apt_sessid")
+            .value("tok1")
+            .hostOnlyDomain("appteka.store")
+            .path("/")
+            .expiresAt(FAR_FUTURE)
+            .build()
+        jar.saveFromResponse(storeUrl, listOf(hostOnlySession))
+
+        assertEquals(listOf("tok1"), jar.loadForRequest(mirrorUrl).map { it.value })
+        assertTrue(jar.loadForRequest(mirrorCdnUrl).isEmpty())
+        assertTrue(jar.loadForRequest(otherHostUrl).isEmpty())
+
+        // Logout on the mirror clears the session across all mirrors.
+        val expiredOnMirror = Cookie.Builder()
+            .name("apt_sessid")
+            .value("")
+            .hostOnlyDomain("mirror.example")
+            .path("/")
+            .expiresAt(1_000L)
+            .build()
+        jar.saveFromResponse(mirrorUrl, listOf(expiredOnMirror))
+
+        assertTrue(jar.loadForRequest(storeUrl).isEmpty())
+        assertTrue(jar.loadForRequest(mirrorUrl).isEmpty())
+    }
+
     /** Writes [cookies] in the jar's own on-disk format. */
     private fun writeJar(dir: File, vararg cookies: Cookie) {
         DataOutputStream(FileOutputStream(File(dir, "cookies.dat"))).use { output ->

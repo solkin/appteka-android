@@ -17,14 +17,16 @@ interface ProxyChecker {
     fun check(config: ProxyConfig): Single<ProxyCheckResult>
 }
 
-class ProxyCheckerImpl : ProxyChecker {
+class ProxyCheckerImpl(
+    private val hostProvider: HostProvider,
+) : ProxyChecker {
 
     override fun check(config: ProxyConfig): Single<ProxyCheckResult> {
         return Single.fromCallable {
             val proxy = createProxy(config)
             val client = createClient(proxy)
             val request = Request.Builder()
-                .url(CHECK_URL)
+                .url("${hostProvider.getBaseUrl()}$CHECK_PATH")
                 .get()
                 .build()
 
@@ -70,7 +72,7 @@ class ProxyCheckerImpl : ProxyChecker {
     }
 
     companion object {
-        private const val CHECK_URL = "https://appteka.store/api/1/app/list"
+        private const val CHECK_PATH = "/api/1/app/list"
         private const val TIMEOUT_SECONDS = 10L
     }
 }

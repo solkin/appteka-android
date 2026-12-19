@@ -3,6 +3,7 @@ package com.tomclaw.appsend.screen.home
 import android.os.Bundle
 import com.tomclaw.appsend.core.permissions.Capability
 import com.tomclaw.appsend.core.permissions.CapabilityAction
+import com.tomclaw.appsend.core.HostProvider
 import com.tomclaw.appsend.core.permissions.CapabilityPolicy
 import com.tomclaw.appsend.core.permissions.CapabilityResult
 import com.tomclaw.appsend.core.permissions.UserCapabilitiesInteractor
@@ -88,6 +89,7 @@ class HomePresenterImpl(
     private val moderationProvider: ModerationProvider,
     private val capabilitiesProvider: UserCapabilitiesProvider,
     private val capabilitiesInteractor: UserCapabilitiesInteractor,
+    private val hostProvider: HostProvider,
     private val schedulers: SchedulersFactory,
     state: Bundle?
 ) : HomePresenter {
@@ -288,6 +290,9 @@ class HomePresenterImpl(
 
     private fun onStatusLoaded(response: StatusResponse) {
         status = response
+        response.mirrors?.takeIf { it.isNotEmpty() }?.let { mirrors ->
+            hostProvider.updateMirrors(mirrors)
+        }
         if (!response.message.isNullOrBlank()) {
             view?.showStatusDialog(
                 block = response.block == true,

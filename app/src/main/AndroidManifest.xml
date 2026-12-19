@@ -92,6 +92,7 @@
                 <data android:scheme="http" />
                 <data android:scheme="https" />
                 <data android:host="appteka.store" />
+                <data android:host="appteka.org" />
                 <data android:pathPrefix="/app" />
             </intent-filter>
             <intent-filter
@@ -105,6 +106,7 @@
                 <data android:scheme="http" />
                 <data android:scheme="https" />
                 <data android:host="appteka.store" />
+                <data android:host="appteka.org" />
                 <data android:pathPrefix="/apps" />
             </intent-filter>
             <intent-filter
@@ -118,6 +120,7 @@
                 <data android:scheme="http" />
                 <data android:scheme="https" />
                 <data android:host="appteka.store" />
+                <data android:host="appteka.org" />
                 <data android:pathPrefix="/package" />
             </intent-filter>
         </activity>
@@ -166,6 +169,7 @@
                 <data android:scheme="http" />
                 <data android:scheme="https" />
                 <data android:host="appteka.store" />
+                <data android:host="appteka.org" />
                 <data android:pathPrefix="/profile" />
             </intent-filter>
             <intent-filter
@@ -179,6 +183,7 @@
                 <data android:scheme="http" />
                 <data android:scheme="https" />
                 <data android:host="appteka.store" />
+                <data android:host="appteka.org" />
                 <data android:pathPrefix="/user" />
             </intent-filter>
         </activity>

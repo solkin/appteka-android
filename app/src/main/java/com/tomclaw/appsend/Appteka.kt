@@ -10,6 +10,7 @@ import com.tomclaw.appsend.di.DaggerAppComponent
 import com.tomclaw.appsend.util.ApkIconLoader
 import com.tomclaw.appsend.util.AppIconLoader
 import com.tomclaw.appsend.util.EdgeToEdgeActivityCallback
+import com.tomclaw.appsend.util.MirrorUrlLoader
 import com.tomclaw.appsend.util.SvgDecoder
 import com.tomclaw.appsend.util.ThemeManager
 import com.tomclaw.imageloader.SimpleImageLoader.initImageLoader
@@ -77,7 +78,7 @@ class Appteka : Application() {
                     // DiskCache.create recovers from a corrupt journal on its own instead
                     // of throwing, so a bad cache no longer crashes every icon bind.
                     DiskCache.create(cacheDir, DISK_CACHE_SIZE),
-                    UrlLoader(),
+                    MirrorUrlLoader(component.hostProvider(), UrlLoader()),
                     FileLoader(assets),
                     ContentLoader(contentResolver),
                     AppIconLoader(this, packageManager),

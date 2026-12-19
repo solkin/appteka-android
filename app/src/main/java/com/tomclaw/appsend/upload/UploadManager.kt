@@ -9,6 +9,7 @@ import com.google.gson.Gson
 import com.google.gson.reflect.TypeToken
 import com.jakewharton.rxrelay3.BehaviorRelay
 import com.tomclaw.appsend.core.HOST_URL
+import com.tomclaw.appsend.core.HostProvider
 import com.tomclaw.appsend.core.ProxyConfigProvider
 import com.tomclaw.appsend.core.StoreApi
 import com.tomclaw.appsend.dto.StoreResponse
@@ -53,6 +54,7 @@ class UploadManagerImpl(
     private val context: Context,
     private val cookieJar: CookieJar,
     private val proxyConfigProvider: ProxyConfigProvider,
+    private val hostProvider: HostProvider,
     private val api: StoreApi,
     private val gson: Gson
 ) : UploadManager {
@@ -219,7 +221,7 @@ class UploadManagerImpl(
         try {
             val boundary = generateBoundary()
 
-            connection = openMultipartConnection(HOST_UPLOAD_SCREENSHOT_URL, boundary)
+            connection = openMultipartConnection(uploadScreenshotUrl(), boundary)
 
             connection.outputStream.use { outputStream ->
                 val multipart = MultipartStream(outputStream, boundary)
@@ -337,7 +339,7 @@ class UploadManagerImpl(
         try {
             val boundary = generateBoundary()
 
-            connection = openMultipartConnection(HOST_UPLOAD_APP_URL, boundary)
+            connection = openMultipartConnection(uploadAppUrl(), boundary)
 
             connection.outputStream.use { outputStream ->
                 val multipart = MultipartStream(outputStream, boundary)
@@ -449,6 +451,10 @@ class UploadManagerImpl(
         return connection
     }
 
+    private fun uploadAppUrl(): String = "${hostProvider.getBaseUrl()}$PATH_UPLOAD_APP"
+
+    private fun uploadScreenshotUrl(): String = "${hostProvider.getBaseUrl()}$PATH_UPLOAD_SCREENSHOT"
+
     private fun generateBoundary(): String = UUID.randomUUID().toString().filterNot { it == '-' }
 
 }
@@ -482,5 +488,5 @@ fun totalPercent(
 const val POST = "POST"
 const val SCREENSHOT_MAX_PIXELS = 2000000
 const val SCREENSHOT_JPEG_QUALITY = 90
-const val HOST_UPLOAD_APP_URL = "$HOST_URL/api/1/app/upload"
-const val HOST_UPLOAD_SCREENSHOT_URL = "$HOST_URL/api/1/screenshot/upload"
+const val PATH_UPLOAD_APP = "/api/1/app/upload"
+const val PATH_UPLOAD_SCREENSHOT = "/api/1/screenshot/upload"

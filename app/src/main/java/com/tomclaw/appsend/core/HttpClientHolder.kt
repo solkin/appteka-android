@@ -23,7 +23,8 @@ class HttpClientHolderImpl(
     deviceIdProvider: DeviceIdProvider,
     appInfoProvider: AppInfoProvider,
     device: DeviceInfo,
-    proxyConfigProvider: ProxyConfigProvider
+    proxyConfigProvider: ProxyConfigProvider,
+    hostProvider: HostProvider,
 ) : HttpClientHolder {
 
     private val connectionPool = ConnectionPool()
@@ -33,6 +34,7 @@ class HttpClientHolderImpl(
         .readTimeout(2, TimeUnit.MINUTES)
         .connectTimeout(20, TimeUnit.SECONDS)
         .proxySelector(DynamicProxySelector(proxyConfigProvider))
+        .addInterceptor(HostFailoverInterceptor(hostProvider, connectionPool, proxyConfigProvider))
         .addInterceptor(UserAgentInterceptor(userAgentProvider.getUserAgent()))
         .addInterceptor(DeviceIdInterceptor(deviceIdProvider.getDeviceId()))
         .addInterceptor(AppInfoInterceptor(appInfoProvider, device))

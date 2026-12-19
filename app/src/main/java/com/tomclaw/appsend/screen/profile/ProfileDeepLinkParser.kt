@@ -1,6 +1,8 @@
 package com.tomclaw.appsend.screen.profile
 
 import android.net.Uri
+import com.tomclaw.appsend.core.HostProvider
+import com.tomclaw.appsend.core.PRIMARY_HOST
 
 sealed class ProfileDeepLink {
     data class ByUserId(val userId: Int) : ProfileDeepLink()
@@ -11,23 +13,29 @@ interface ProfileDeepLinkParser {
     fun parse(uri: Uri?): ProfileDeepLink
 }
 
-class ProfileDeepLinkParserImpl : ProfileDeepLinkParser {
+class ProfileDeepLinkParserImpl(
+    private val hostProvider: HostProvider? = null,
+) : ProfileDeepLinkParser {
 
     override fun parse(uri: Uri?): ProfileDeepLink {
         if (uri == null) return ProfileDeepLink.Invalid
         return parse(
             host = uri.host,
-            pathSegments = uri.pathSegments
+            pathSegments = uri.pathSegments,
+            isAllowedHost = { h -> hostProvider?.isStoreHost(h) ?: (h == PRIMARY_HOST) },
         )
     }
 
     companion object {
-        private const val HOST_APPTEKA = "appteka.store"
         private const val PATH_PROFILE = "profile"
         private const val PATH_USER = "user"
 
-        fun parse(host: String?, pathSegments: List<String>?): ProfileDeepLink {
-            if (host != HOST_APPTEKA) return ProfileDeepLink.Invalid
+        fun parse(
+            host: String?,
+            pathSegments: List<String>?,
+            isAllowedHost: (String?) -> Boolean = { it == PRIMARY_HOST },
+        ): ProfileDeepLink {
+            if (!isAllowedHost(host)) return ProfileDeepLink.Invalid
 
             if (pathSegments == null || pathSegments.size != 2) return ProfileDeepLink.Invalid
 

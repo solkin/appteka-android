@@ -1,6 +1,8 @@
 package com.tomclaw.appsend.screen.details
 
 import android.net.Uri
+import com.tomclaw.appsend.core.HostProvider
+import com.tomclaw.appsend.core.PRIMARY_HOST
 
 sealed class DetailsDeepLink {
     data class ByAppId(val appId: String, val openReview: Boolean = false) : DetailsDeepLink()
@@ -12,19 +14,21 @@ interface DetailsDeepLinkParser {
     fun parse(uri: Uri?): DetailsDeepLink
 }
 
-class DetailsDeepLinkParserImpl : DetailsDeepLinkParser {
+class DetailsDeepLinkParserImpl(
+    private val hostProvider: HostProvider? = null,
+) : DetailsDeepLinkParser {
 
     override fun parse(uri: Uri?): DetailsDeepLink {
         if (uri == null) return DetailsDeepLink.Invalid
         return parse(
             host = uri.host,
             pathSegments = uri.pathSegments,
-            fragment = uri.fragment
+            fragment = uri.fragment,
+            isAllowedHost = { h -> hostProvider?.isStoreHost(h) ?: (h == PRIMARY_HOST) },
         )
     }
 
     companion object {
-        private const val HOST_APPTEKA = "appteka.store"
         private const val PATH_APP = "app"
         private const val PATH_APPS = "apps"
         private const val PATH_PACKAGE = "package"
@@ -33,9 +37,10 @@ class DetailsDeepLinkParserImpl : DetailsDeepLinkParser {
         fun parse(
             host: String?,
             pathSegments: List<String>?,
-            fragment: String? = null
+            fragment: String? = null,
+            isAllowedHost: (String?) -> Boolean = { it == PRIMARY_HOST },
         ): DetailsDeepLink {
-            if (host != HOST_APPTEKA) return DetailsDeepLink.Invalid
+            if (!isAllowedHost(host)) return DetailsDeepLink.Invalid
 
             if (pathSegments == null || pathSegments.size != 2) return DetailsDeepLink.Invalid
 

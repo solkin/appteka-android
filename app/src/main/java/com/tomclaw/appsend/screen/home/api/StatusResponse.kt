@@ -16,4 +16,6 @@ data class StatusResponse(
     val message: String?,
     @SerializedName("bdui")
     val bdui: StartupBdui?,
+    @SerializedName("mirrors")
+    val mirrors: List<String>? = null,
 ) : Parcelable

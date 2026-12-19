@@ -3,6 +3,7 @@ package com.tomclaw.appsend.screen.home.di
 import android.content.Context
 import android.os.Bundle
 import com.tomclaw.appsend.core.AppInfoProvider
+import com.tomclaw.appsend.core.HostProvider
 import com.tomclaw.appsend.core.StandByApi
 import com.tomclaw.appsend.core.StoreApi
 import com.tomclaw.appsend.core.permissions.UserCapabilitiesInteractor
@@ -34,6 +35,7 @@ class HomeModule(
         moderationProvider: ModerationProvider,
         capabilitiesProvider: UserCapabilitiesProvider,
         capabilitiesInteractor: UserCapabilitiesInteractor,
+        hostProvider: HostProvider,
         schedulers: SchedulersFactory
     ): HomePresenter = HomePresenterImpl(
         startAction,
@@ -42,6 +44,7 @@ class HomeModule(
         moderationProvider,
         capabilitiesProvider,
         capabilitiesInteractor,
+        hostProvider,
         schedulers,
         state
     )

@@ -2,6 +2,7 @@ package com.tomclaw.appsend.screen.rate.di
 
 import android.content.Context
 import android.os.Bundle
+import com.tomclaw.appsend.core.HostProvider
 import com.tomclaw.appsend.core.StoreApi
 import com.tomclaw.appsend.screen.rate.RateInteractor
 import com.tomclaw.appsend.screen.rate.RateInteractorImpl
@@ -34,6 +35,7 @@ class RateModule(
         interactor: RateInteractor,
         locale: Locale,
         resourceProvider: RateResourceProvider,
+        hostProvider: HostProvider,
         schedulers: SchedulersFactory
     ): RatePresenter = RatePresenterImpl(
         appId,
@@ -44,6 +46,7 @@ class RateModule(
         interactor,
         locale,
         resourceProvider,
+        hostProvider,
         schedulers,
         state
     )
