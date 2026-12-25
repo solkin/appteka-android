@@ -51,15 +51,17 @@
         android:layout_height="wrap_content"
         android:layout_marginTop="12dp"
         android:hint="@string/source_code_url"
-        android:visibility="gone"
-        app:startIconDrawable="@drawable/ic_code">
+        android:visibility="gone">
 
         <com.google.android.material.textfield.TextInputEditText
             android:id="@+id/source_url"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:drawablePadding="12dp"
+            android:drawableStart="@drawable/ic_code"
             android:inputType="textUri"
-            android:typeface="monospace" />
+            android:typeface="monospace"
+            app:drawableTint="?attr/colorOnSurfaceVariant" />
 
     </com.google.android.material.textfield.TextInputLayout>
 
