@@ -65,8 +65,8 @@
     <color name="block_info_text_color">#0482a4</color>
     <color name="block_info_back_color">#3305a9d6</color>
 
-    <color name="block_warning_color">#ebbc00</color>
-    <color name="block_warning_text_color">#c49d00</color>
+    <color name="block_warning_color">#b27b00</color>
+    <color name="block_warning_text_color">#6d4c00</color>
     <color name="block_warning_back_color">#33ffcc00</color>
 
     <color name="block_success_color">#32A304</color>

@@ -24,6 +24,7 @@ import com.tomclaw.appsend.screen.upload.adapter.notice.NoticeItem
 import com.tomclaw.appsend.screen.upload.adapter.notice.NoticeType
 import com.tomclaw.appsend.screen.upload.adapter.open_source.OpenSourceItem
 import com.tomclaw.appsend.screen.upload.adapter.origin.OriginItem
+import com.tomclaw.appsend.screen.upload.adapter.other_versions.OtherVersionsItem
 import com.tomclaw.appsend.screen.upload.adapter.other_versions.VersionItem
 import com.tomclaw.appsend.screen.upload.adapter.prefill_version.PrefillVersionItem
 import com.tomclaw.appsend.screen.upload.adapter.screenshots.ScreenshotsItem
@@ -72,7 +73,10 @@ class UploadVersionFlowTest {
         val items = converter.convert(
             pkg = uploadPkg("com.example.app"),
             apk = uploadApk(verCode = 20, verName = "2.0"),
-            checkExist = checkExistResponse(originFixed = Origin.OWN),
+            checkExist = checkExistResponse(
+                originFixed = Origin.OWN,
+                versions = listOf(AppVersion("app-1", 10, 10, "1.0", 23, sameEdition = true)),
+            ),
             screenshots = listOf(UploadScreenshot("scr-1", TestUri(), TestUri(), 100, 200)),
             category = toolsCategoryItem,
             whatsNew = "Bug fixes",
@@ -97,6 +101,7 @@ class UploadVersionFlowTest {
         assertFalse(toggle.expanded)
         assertEquals("summary:1.0|Tools|1", toggle.summary)
 
+        assertTrue(items.filterIsInstance<OtherVersionsItem>().isEmpty())
         assertTrue(items.filterIsInstance<ScreenshotsItem>().isEmpty())
         assertTrue(items.filterIsInstance<OriginItem>().isEmpty())
         assertTrue(items.filterIsInstance<SelectCategoryItem>().isEmpty())
@@ -142,6 +147,7 @@ class UploadVersionFlowTest {
         assertEquals(1, items.filterIsInstance<WhatsNewItem>().size)
         assertTrue(items.filterIsInstance<PrefillVersionItem>().isEmpty())
         assertTrue(items.filterIsInstance<ListingToggleItem>().single().expanded)
+        assertEquals(1, items.filterIsInstance<OtherVersionsItem>().size)
         assertEquals(1, items.filterIsInstance<ScreenshotsItem>().size)
         assertEquals(1, items.filterIsInstance<OriginItem>().size)
         assertEquals(1, items.filterIsInstance<SelectCategoryItem>().size)

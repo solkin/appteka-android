@@ -17,15 +17,25 @@
         android:layout_height="wrap_content"
         android:padding="16dp">
 
-        <ImageView
-            android:id="@+id/app_icon"
+        <androidx.cardview.widget.CardView
+            android:id="@+id/app_icon_card"
             android:layout_width="56dp"
             android:layout_height="56dp"
-            android:contentDescription="@string/app_icon"
-            android:scaleType="centerCrop"
+            app:cardBackgroundColor="@android:color/transparent"
+            app:cardCornerRadius="12dp"
+            app:cardElevation="0dp"
             app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toTopOf="parent"
-            tools:src="@mipmap/ic_launcher" />
+            app:layout_constraintTop_toTopOf="parent">
+
+            <ImageView
+                android:id="@+id/app_icon"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:contentDescription="@string/app_icon"
+                android:scaleType="centerCrop"
+                tools:src="@mipmap/ic_launcher" />
+
+        </androidx.cardview.widget.CardView>
 
         <TextView
             android:id="@+id/app_label"
@@ -38,8 +48,8 @@
             android:textAppearance="?attr/textAppearanceTitleMedium"
             android:textColor="?attr/colorOnSurface"
             app:layout_constraintEnd_toStartOf="@id/discard_button"
-            app:layout_constraintStart_toEndOf="@id/app_icon"
-            app:layout_constraintTop_toTopOf="@id/app_icon"
+            app:layout_constraintStart_toEndOf="@id/app_icon_card"
+            app:layout_constraintTop_toTopOf="@id/app_icon_card"
             tools:text="AppSend" />
 
         <TextView
@@ -53,7 +63,7 @@
             android:textAppearance="?attr/textAppearanceBodyMedium"
             android:textColor="?attr/colorOnSurfaceVariant"
             app:layout_constraintEnd_toStartOf="@id/discard_button"
-            app:layout_constraintStart_toEndOf="@id/app_icon"
+            app:layout_constraintStart_toEndOf="@id/app_icon_card"
             app:layout_constraintTop_toBottomOf="@id/app_label"
             tools:text="3.4 (490)" />
 
@@ -70,7 +80,7 @@
             android:textColor="?attr/colorOnSurfaceVariant"
             android:typeface="monospace"
             app:layout_constraintEnd_toStartOf="@id/discard_button"
-            app:layout_constraintStart_toEndOf="@id/app_icon"
+            app:layout_constraintStart_toEndOf="@id/app_icon_card"
             app:layout_constraintTop_toBottomOf="@id/app_version"
             tools:text="com.tomclaw.appsend" />
 
@@ -84,7 +94,7 @@
             android:textAppearance="?attr/textAppearanceLabelMedium"
             android:textColor="?attr/colorOnSurfaceVariant"
             app:layout_constraintEnd_toStartOf="@id/discard_button"
-            app:layout_constraintStart_toEndOf="@id/app_icon"
+            app:layout_constraintStart_toEndOf="@id/app_icon_card"
             app:layout_constraintTop_toBottomOf="@id/app_package"
             tools:text="3.1 MB" />
 

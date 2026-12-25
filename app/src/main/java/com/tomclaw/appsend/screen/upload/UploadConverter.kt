@@ -127,6 +127,7 @@ class UploadConverterImpl(
             )
         }
 
+        val compactUpdate = !isEditMode && isUpdateMode
         var versions: List<VersionItem> = emptyList()
 
         if (!wrongPackage) {
@@ -159,13 +160,14 @@ class UploadConverterImpl(
                                         ?.let { version.verCode > it } == true,
                                 )
                             }
-                        items += OtherVersionsItem(id++, versions)
+                        if (!compactUpdate || !isUploadAvailable) {
+                            items += OtherVersionsItem(id++, versions)
+                        }
                     }
             }
         }
 
         if (isUploadAvailable) {
-            val compactUpdate = !isEditMode && isUpdateMode
             val refVerName = prefillVersionName ?: baseVersion?.verName
             val refVerCode = prefillVersionCode ?: baseVersion?.verCode
 
@@ -203,6 +205,9 @@ class UploadConverterImpl(
             }
 
             if (!compactUpdate || listingExpanded) {
+                if (compactUpdate && versions.isNotEmpty()) {
+                    items += OtherVersionsItem(id++, versions)
+                }
                 // Show manual prefill selector only for non-compact new uploads
                 // (e.g. a different edition where auto-prefill didn't apply).
                 if (!isEditMode && !compactUpdate && versions.isNotEmpty()) {
