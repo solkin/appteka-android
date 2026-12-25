@@ -31,6 +31,8 @@ import com.tomclaw.appsend.screen.upload.adapter.description.DescriptionItemBlue
 import com.tomclaw.appsend.screen.upload.adapter.description.DescriptionItemPresenter
 import com.tomclaw.appsend.screen.upload.adapter.exclusive.ExclusiveItemBlueprint
 import com.tomclaw.appsend.screen.upload.adapter.exclusive.ExclusiveItemPresenter
+import com.tomclaw.appsend.screen.upload.adapter.listing_toggle.ListingToggleItemBlueprint
+import com.tomclaw.appsend.screen.upload.adapter.listing_toggle.ListingToggleItemPresenter
 import com.tomclaw.appsend.screen.upload.adapter.notice.NoticeItemBlueprint
 import com.tomclaw.appsend.screen.upload.adapter.notice.NoticeItemPresenter
 import com.tomclaw.appsend.screen.upload.adapter.open_source.OpenSourceItemBlueprint
@@ -57,10 +59,12 @@ import com.tomclaw.appsend.screen.upload.adapter.submit.SubmitItemBlueprint
 import com.tomclaw.appsend.screen.upload.adapter.submit.SubmitItemPresenter
 import com.tomclaw.appsend.screen.upload.adapter.whats_new.WhatsNewItemBlueprint
 import com.tomclaw.appsend.screen.upload.adapter.whats_new.WhatsNewItemPresenter
+import com.tomclaw.appsend.screen.upload.dto.UploadBaseVersion
 import com.tomclaw.appsend.upload.UploadApk
 import com.tomclaw.appsend.upload.UploadInfo
 import com.tomclaw.appsend.upload.UploadManager
 import com.tomclaw.appsend.upload.UploadPackage
+import com.tomclaw.appsend.util.EditionKeyProvider
 import com.tomclaw.appsend.util.PerActivity
 import com.tomclaw.appsend.util.SchedulersFactory
 import com.tomclaw.bananalytics.Bananalytics
@@ -77,6 +81,7 @@ class UploadModule(
     private val pkg: UploadPackage?,
     private val apk: UploadApk?,
     private val meta: UploadInfo?,
+    private val baseVersion: UploadBaseVersion?,
     private val state: Bundle?
 ) {
 
@@ -99,6 +104,7 @@ class UploadModule(
         pkg,
         apk,
         meta,
+        baseVersion,
         bananalytics,
         interactor,
         categoriesInteractor,
@@ -120,8 +126,10 @@ class UploadModule(
         api: StoreApi,
         locale: Locale,
         streamsProvider: StreamsProvider,
+        editionKeyProvider: EditionKeyProvider,
         schedulers: SchedulersFactory
-    ): UploadInteractor = UploadInteractorImpl(api, locale, context, streamsProvider, schedulers)
+    ): UploadInteractor =
+        UploadInteractorImpl(api, locale, context, streamsProvider, editionKeyProvider, schedulers)
 
     @Provides
     @PerActivity
@@ -330,6 +338,19 @@ class UploadModule(
     internal fun provideOtherVersionsItemPresenter(
         presenter: UploadPresenter
     ) = OtherVersionsItemPresenter(presenter)
+
+    @Provides
+    @IntoSet
+    @PerActivity
+    internal fun provideListingToggleItemBlueprint(
+        presenter: ListingToggleItemPresenter
+    ): ItemBlueprint<*, *> = ListingToggleItemBlueprint(presenter)
+
+    @Provides
+    @PerActivity
+    internal fun provideListingToggleItemPresenter(
+        presenter: UploadPresenter
+    ) = ListingToggleItemPresenter(presenter)
 
     @Provides
     @IntoSet

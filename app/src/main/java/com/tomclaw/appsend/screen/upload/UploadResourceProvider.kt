@@ -32,6 +32,16 @@ interface UploadResourceProvider {
      */
     fun moderationNotice(bypassModerationCapability: Capability?): String?
 
+    fun formatUpdateBanner(label: String, version: String): String
+
+    fun formatListingSummary(version: String?, categoryTitle: String?, screenshotsCount: Int): String
+
+    fun formatWrongPackage(actualPackage: String, expectedPackage: String): String
+
+    fun formatDifferentSigningKey(baseVersion: String): String
+
+    fun formatVersionNotHigher(newCode: Int, baseVersion: String, baseCode: Int): String
+
 }
 
 class UploadResourceProviderImpl(
@@ -78,6 +88,49 @@ class UploadResourceProviderImpl(
             // turns it into the localised text.
             CapabilityHintResolver(resources).resolveText(capability)
         }
+    }
+
+    override fun formatUpdateBanner(label: String, version: String): String {
+        return resources.getString(R.string.upload_update_banner, label, version)
+    }
+
+    override fun formatListingSummary(
+        version: String?,
+        categoryTitle: String?,
+        screenshotsCount: Int,
+    ): String {
+        val details = buildList {
+            if (!categoryTitle.isNullOrBlank()) add(categoryTitle)
+            if (screenshotsCount > 0) {
+                add(
+                    resources.getQuantityString(
+                        R.plurals.upload_screenshots_count,
+                        screenshotsCount,
+                        screenshotsCount,
+                    )
+                )
+            }
+        }.joinToString(" · ")
+        val ver = version.orEmpty()
+        return if (details.isNotEmpty() && ver.isNotEmpty()) {
+            resources.getString(R.string.upload_listing_carried_over_summary, ver, details)
+        } else if (ver.isNotEmpty()) {
+            resources.getString(R.string.upload_listing_carried_over, ver)
+        } else {
+            details
+        }
+    }
+
+    override fun formatWrongPackage(actualPackage: String, expectedPackage: String): String {
+        return resources.getString(R.string.upload_wrong_package, actualPackage, expectedPackage)
+    }
+
+    override fun formatDifferentSigningKey(baseVersion: String): String {
+        return resources.getString(R.string.upload_different_signing_key, baseVersion)
+    }
+
+    override fun formatVersionNotHigher(newCode: Int, baseVersion: String, baseCode: Int): String {
+        return resources.getString(R.string.upload_version_not_higher, newCode, baseVersion, baseCode)
     }
 
 }

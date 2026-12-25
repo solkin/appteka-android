@@ -101,6 +101,7 @@ class AccessRuleTest {
         assertEquals("app.rate", CapabilityAction.APP_RATE)
         assertEquals("app.rating.delete", CapabilityAction.APP_RATING_DELETE)
         assertEquals("app.edit_meta", CapabilityAction.APP_EDIT_META)
+        assertEquals("app.upload_version", CapabilityAction.APP_UPLOAD_VERSION)
         assertEquals("app.unpublish", CapabilityAction.APP_UNPUBLISH)
         assertEquals("app.unlink", CapabilityAction.APP_UNLINK)
         assertEquals("app.delete", CapabilityAction.APP_DELETE)
@@ -124,6 +125,7 @@ class AccessRuleTest {
             CapabilityAction.APP_RATE,
             CapabilityAction.APP_RATING_DELETE,
             CapabilityAction.APP_EDIT_META,
+            CapabilityAction.APP_UPLOAD_VERSION,
             CapabilityAction.APP_UNPUBLISH,
             CapabilityAction.APP_UNLINK,
             CapabilityAction.APP_DELETE,

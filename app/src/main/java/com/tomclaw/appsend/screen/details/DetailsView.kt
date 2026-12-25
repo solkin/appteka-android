@@ -73,6 +73,7 @@ interface DetailsView {
     fun showMenu(
         isFavorite: Boolean,
         canEdit: Boolean,
+        canUploadVersion: Boolean = false,
         canUnlink: Boolean,
         canUnpublish: Boolean,
         canDelete: Boolean,
@@ -124,6 +125,8 @@ interface DetailsView {
     fun shareClicks(): Observable<Unit>
 
     fun editClicks(): Observable<Unit>
+
+    fun uploadVersionClicks(): Observable<Unit>
 
     fun unpublishClicks(): Observable<Unit>
 
@@ -223,6 +226,7 @@ class DetailsViewImpl(
     private val refreshRelay = PublishRelay.create<Unit>()
     private val shareRelay = PublishRelay.create<Unit>()
     private val editRelay = PublishRelay.create<Unit>()
+    private val uploadVersionRelay = PublishRelay.create<Unit>()
     private val unpublishRelay = PublishRelay.create<Unit>()
     private val unlinkRelay = PublishRelay.create<Unit>()
     private val deleteRelay = PublishRelay.create<Boolean>()
@@ -520,6 +524,7 @@ class DetailsViewImpl(
     override fun showMenu(
         isFavorite: Boolean,
         canEdit: Boolean,
+        canUploadVersion: Boolean,
         canUnlink: Boolean,
         canUnpublish: Boolean,
         canDelete: Boolean,
@@ -527,6 +532,7 @@ class DetailsViewImpl(
     ) {
         overflowState = DetailsOverflowState(
             canEdit = canEdit,
+            canUploadVersion = canUploadVersion,
             canUnlink = canUnlink,
             canUnpublish = canUnpublish,
             canDelete = canDelete,
@@ -559,6 +565,9 @@ class DetailsViewImpl(
                 } else {
                     menu.removeItem(R.id.install_existing)
                 }
+                if (!state.canUploadVersion) {
+                    menu.removeItem(R.id.upload_version)
+                }
                 if (!state.canEdit) {
                     menu.removeItem(R.id.edit_meta)
                 }
@@ -581,6 +590,7 @@ class DetailsViewImpl(
     private fun handleMenuItem(item: MenuItem): Boolean {
         when (item.itemId) {
             R.id.share -> shareRelay.accept(Unit)
+            R.id.upload_version -> uploadVersionRelay.accept(Unit)
             R.id.edit_meta -> editRelay.accept(Unit)
             R.id.unpublish -> unpublishRelay.accept(Unit)
             R.id.unlink -> unlinkRelay.accept(Unit)
@@ -783,6 +793,8 @@ class DetailsViewImpl(
 
     override fun editClicks(): Observable<Unit> = editRelay
 
+    override fun uploadVersionClicks(): Observable<Unit> = uploadVersionRelay
+
     override fun unpublishClicks(): Observable<Unit> = unpublishRelay
 
     override fun unlinkClicks(): Observable<Unit> = unlinkRelay
@@ -822,6 +834,7 @@ class DetailsViewImpl(
 
 private data class DetailsOverflowState(
     val canEdit: Boolean,
+    val canUploadVersion: Boolean,
     val canUnlink: Boolean,
     val canUnpublish: Boolean,
     val canDelete: Boolean,

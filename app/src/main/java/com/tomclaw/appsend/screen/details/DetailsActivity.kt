@@ -43,6 +43,7 @@ import com.tomclaw.appsend.screen.search.createSearchActivityIntent
 import com.tomclaw.appsend.screen.restrict.createUnlinkActivityIntent
 import com.tomclaw.appsend.screen.restrict.createUnpublishActivityIntent
 import com.tomclaw.appsend.screen.upload.createUploadActivityIntent
+import com.tomclaw.appsend.screen.upload.dto.UploadBaseVersion
 import com.tomclaw.appsend.upload.UploadPackage
 import com.tomclaw.appsend.user.api.UserBrief
 import com.tomclaw.appsend.util.Analytics
@@ -389,6 +390,17 @@ class DetailsActivity : AppCompatActivity(), DetailsPresenter.DetailsRouter {
             size = size,
         )
         val intent = createUploadActivityIntent(this, pkg, null, null)
+        invalidateDetailsResultLauncher.launch(intent)
+    }
+
+    override fun openUploadVersionScreen(baseVersion: UploadBaseVersion) {
+        val intent = createUploadActivityIntent(
+            context = this,
+            pkg = null,
+            apk = null,
+            info = null,
+            baseVersion = baseVersion,
+        )
         invalidateDetailsResultLauncher.launch(intent)
     }
 

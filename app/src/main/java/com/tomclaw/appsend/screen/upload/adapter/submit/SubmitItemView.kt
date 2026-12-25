@@ -12,6 +12,8 @@ interface SubmitItemView : ItemView {
 
     fun setEditMode()
 
+    fun setUpdateMode()
+
     fun setUploadMode()
 
     fun setEnabled()
@@ -35,6 +37,10 @@ class SubmitItemViewHolder(view: View) : BaseItemViewHolder(view), SubmitItemVie
 
     override fun setEditMode() {
         uploadButton.text = context.getText(R.string.edit_meta)
+    }
+
+    override fun setUpdateMode() {
+        uploadButton.text = context.getText(R.string.publish_version)
     }
 
     override fun setUploadMode() {

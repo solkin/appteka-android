@@ -68,6 +68,10 @@ interface UploadView {
 
     fun scrollToTop()
 
+    fun setNewVersionTitle()
+
+    fun setDefaultTitle()
+
     fun navigationClicks(): Observable<Unit>
 
     fun retryClicks(): Observable<Unit>
@@ -341,6 +345,14 @@ class UploadViewImpl(
 
     override fun scrollToTop() {
         recycler.scrollToPosition(0)
+    }
+
+    override fun setNewVersionTitle() {
+        toolbar.setTitle(R.string.upload_new_version)
+    }
+
+    override fun setDefaultTitle() {
+        toolbar.title = ""
     }
 
     override fun navigationClicks(): Observable<Unit> = navigationRelay

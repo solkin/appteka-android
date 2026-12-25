@@ -51,6 +51,7 @@ object CapabilityAction {
     const val APP_RATE = "app.rate"
     const val APP_RATING_DELETE = "app.rating.delete"
     const val APP_EDIT_META = "app.edit_meta"
+    const val APP_UPLOAD_VERSION = "app.upload_version"
     const val APP_UNPUBLISH = "app.unpublish"
     const val APP_UNLINK = "app.unlink"
     const val APP_DELETE = "app.delete"

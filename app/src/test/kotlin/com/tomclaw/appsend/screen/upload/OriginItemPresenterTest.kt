@@ -225,6 +225,11 @@ class OriginItemPresenterTest {
         override fun formatVersion(version: AppVersion) = ""
         override fun createTopicError() = ""
         override fun moderationNotice(bypassModerationCapability: Capability?): String? = null
+        override fun formatUpdateBanner(label: String, version: String) = ""
+        override fun formatListingSummary(version: String?, categoryTitle: String?, screenshotsCount: Int) = ""
+        override fun formatWrongPackage(actualPackage: String, expectedPackage: String) = ""
+        override fun formatDifferentSigningKey(baseVersion: String) = ""
+        override fun formatVersionNotHigher(newCode: Int, baseVersion: String, baseCode: Int) = ""
     }
 
     private fun listener(onOriginChanged: (String) -> Unit): ItemListener = requireNotNull(

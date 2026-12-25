@@ -5,6 +5,10 @@
         android:icon="@drawable/ic_download"
         android:title="@string/reinstall" />
     <item
+        android:id="@+id/upload_version"
+        android:icon="@drawable/ic_cloud_upload"
+        android:title="@string/upload_new_version" />
+    <item
         android:id="@+id/edit_meta"
         android:icon="@drawable/ic_edit"
         android:title="@string/edit_meta" />

@@ -18,4 +18,6 @@ data class AppVersion(
     val verName: String,
     @SerializedName("sdk_version")
     val sdkVersion: Int,
+    @SerializedName("same_edition")
+    val sameEdition: Boolean? = null,
 ) : Parcelable

@@ -250,7 +250,8 @@ interface StoreApi {
         @Query("sha1") sha1: String,
         @Query("package") packageName: String,
         @Query("size") size: Long,
-        @Query("locale") locale: String
+        @Query("locale") locale: String,
+        @Query("cert_sha256") certSha256: String? = null,
     ): Single<StoreResponse<CheckExistResponse>>
 
     @FormUrlEncoded

@@ -9,9 +9,10 @@ class SubmitItemPresenter(
 
     override fun bindView(view: SubmitItemView, item: SubmitItem, position: Int) {
         with(view) {
-            when (item.editMode) {
-                true -> setEditMode()
-                false -> setUploadMode()
+            when {
+                item.editMode -> setEditMode()
+                item.updateMode -> setUpdateMode()
+                else -> setUploadMode()
             }
             if (item.enabled) setEnabled() else setDisabled()
             setOnClickListener { listener.onSubmitClick() }

@@ -29,6 +29,7 @@ import com.tomclaw.appsend.screen.gallery.createGalleryActivityIntent
 import com.tomclaw.appsend.screen.installed.createInstalledActivityIntent
 import com.tomclaw.appsend.screen.upload.di.UPLOAD_ADAPTER_PRESENTER
 import com.tomclaw.appsend.screen.upload.di.UploadModule
+import com.tomclaw.appsend.screen.upload.dto.UploadBaseVersion
 import com.tomclaw.appsend.screen.upload.dto.UploadScreenshot
 import com.tomclaw.appsend.upload.UploadApk
 import com.tomclaw.appsend.upload.UploadInfo
@@ -105,10 +106,11 @@ class UploadActivity : AppCompatActivity(), UploadPresenter.UploadRouter {
         val pkg = intent.getParcelableExtraCompat(EXTRA_PACKAGE_INFO, UploadPackage::class.java)
         val apk = intent.getParcelableExtraCompat(EXTRA_APK_INFO, UploadApk::class.java)
         val info = intent.getParcelableExtraCompat(EXTRA_UPLOAD_INFO, UploadInfo::class.java)
+        val baseVersion = intent.getParcelableExtraCompat(EXTRA_BASE_VERSION, UploadBaseVersion::class.java)
 
         val presenterState = savedInstanceState?.getBundle(KEY_PRESENTER_STATE)
         appComponent
-            .uploadComponent(UploadModule(this, pkg, apk, info, presenterState))
+            .uploadComponent(UploadModule(this, pkg, apk, info, baseVersion, presenterState))
             .inject(activity = this)
 
         super.onCreate(savedInstanceState)
@@ -276,13 +278,16 @@ fun createUploadActivityIntent(
     pkg: UploadPackage?,
     apk: UploadApk?,
     info: UploadInfo?,
+    baseVersion: UploadBaseVersion? = null,
 ): Intent = Intent(context, UploadActivity::class.java)
     .putExtra(EXTRA_PACKAGE_INFO, pkg)
     .putExtra(EXTRA_APK_INFO, apk)
     .putExtra(EXTRA_UPLOAD_INFO, info)
+    .putExtra(EXTRA_BASE_VERSION, baseVersion)
 
 private const val EXTRA_PACKAGE_INFO = "pkg_info"
 private const val EXTRA_APK_INFO = "apk_info"
 private const val EXTRA_UPLOAD_INFO = "upload_info"
+private const val EXTRA_BASE_VERSION = "base_version"
 private const val KEY_PRESENTER_STATE = "presenter_state"
 private const val PERMISSION_APPLY_DELAY = 100L

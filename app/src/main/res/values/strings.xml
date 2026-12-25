@@ -475,6 +475,21 @@
     <string name="prefill_from_version">Prefill from version</string>
     <string name="prefill_none">Do not prefill</string>
     <string name="prefill_hint">Copy description, screenshots and settings from a previous version</string>
+    <string name="upload_new_version">New version</string>
+    <string name="publish_version">Publish version</string>
+    <string name="upload_update_banner">Updating %1$s (%2$s). Select a new APK — listing details will be carried over.</string>
+    <string name="upload_listing_title">App listing</string>
+    <string name="upload_listing_carried_over">Carried over from v%1$s</string>
+    <string name="upload_listing_carried_over_summary">Carried over from v%1$s · %2$s</string>
+    <string name="upload_listing_edit">Edit</string>
+    <string name="upload_listing_hide">Hide</string>
+    <string name="upload_wrong_package">This APK has package %1$s, expected %2$s.</string>
+    <string name="upload_different_signing_key">Signed with a different key than v%1$s. Existing users won\'t be able to install it over the previous version — it will appear as a separate edition.</string>
+    <string name="upload_version_not_higher">Build %1$d is not newer than v%2$s (build %3$d). Make sure this is intentional.</string>
+    <plurals name="upload_screenshots_count">
+        <item quantity="one">%d screenshot</item>
+        <item quantity="other">%d screenshots</item>
+    </plurals>
     <string name="change_email_title">Change Email</string>
     <string name="change_email_description">Enter your new email address. We will send you a verification code to confirm the change.</string>
     <string name="new_email_hint">New email address</string>

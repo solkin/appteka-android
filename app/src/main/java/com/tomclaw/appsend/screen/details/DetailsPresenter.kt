@@ -23,6 +23,7 @@ import com.tomclaw.appsend.screen.details.api.SECURITY_VERDICT_MALWARE
 import com.tomclaw.appsend.screen.details.api.SECURITY_VERDICT_SUSPICIOUS
 import com.tomclaw.appsend.screen.details.api.TranslationResponse
 import com.tomclaw.appsend.screen.gallery.GalleryItem
+import com.tomclaw.appsend.screen.upload.dto.UploadBaseVersion
 import com.tomclaw.appsend.user.api.UserBrief
 import com.tomclaw.appsend.util.PackageObserver
 import com.tomclaw.appsend.util.SchedulersFactory
@@ -103,6 +104,8 @@ interface DetailsPresenter : ItemListener {
             sha1: String,
             size: Long,
         )
+
+        fun openUploadVersionScreen(baseVersion: UploadBaseVersion)
 
         fun openUnpublishScreen(appId: String, label: String?)
 
@@ -222,6 +225,22 @@ class DetailsPresenterImpl(
                     size = info.size,
                 )
             }
+        }
+        subscriptions += view.uploadVersionClicks().subscribe {
+            val current = details ?: return@subscribe
+            val appId = shownAppId ?: return@subscribe
+            val editionKey = current.editions?.firstOrNull { it.current == true }?.key
+            router?.openUploadVersionScreen(
+                UploadBaseVersion(
+                    appId = appId,
+                    packageName = current.info.packageName,
+                    label = current.info.label,
+                    verName = current.info.version,
+                    verCode = current.info.versionCode,
+                    certSha256 = editionKey,
+                    meta = current.meta,
+                )
+            )
         }
         subscriptions += view.unpublishClicks().subscribe {
             shownAppId?.let { appId -> router?.openUnpublishScreen(appId, details?.info?.label) }
@@ -457,6 +476,7 @@ class DetailsPresenterImpl(
         view?.showMenu(
             isFavorite = isFavorite,
             canEdit = isCapabilityAllowed(CapabilityAction.APP_EDIT_META),
+            canUploadVersion = isCapabilityAllowed(CapabilityAction.APP_UPLOAD_VERSION),
             canUnlink = isCapabilityAllowed(CapabilityAction.APP_UNLINK),
             canUnpublish = isCapabilityAllowed(CapabilityAction.APP_UNPUBLISH),
             canDelete = isCapabilityAllowed(CapabilityAction.APP_DELETE),

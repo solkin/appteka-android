@@ -35,4 +35,6 @@ interface ItemListener {
 
     fun onPrefillVersionSelected(version: VersionItem?)
 
+    fun onToggleListingClick()
+
 }

@@ -479,6 +479,23 @@
     <string name="prefill_from_version">Заполнить из версии</string>
     <string name="prefill_none">Не заполнять</string>
     <string name="prefill_hint">Скопировать описание, скриншоты и настройки из предыдущей версии</string>
+    <string name="upload_new_version">Новая версия</string>
+    <string name="publish_version">Опубликовать версию</string>
+    <string name="upload_update_banner">Обновление %1$s (%2$s). Выберите новый APK — карточка приложения перенесётся автоматически.</string>
+    <string name="upload_listing_title">Карточка приложения</string>
+    <string name="upload_listing_carried_over">Из версии v%1$s</string>
+    <string name="upload_listing_carried_over_summary">Из версии v%1$s · %2$s</string>
+    <string name="upload_listing_edit">Изменить</string>
+    <string name="upload_listing_hide">Скрыть</string>
+    <string name="upload_wrong_package">У выбранного APK пакет %1$s, ожидался %2$s.</string>
+    <string name="upload_different_signing_key">Подписано другим ключом, чем v%1$s. Пользователи не смогут обновиться поверх предыдущей версии — создастся отдельная ветка.</string>
+    <string name="upload_version_not_higher">Сборка %1$d не новее v%2$s (сборка %3$d). Убедитесь, что это не ошибка.</string>
+    <plurals name="upload_screenshots_count">
+        <item quantity="one">%d скриншот</item>
+        <item quantity="few">%d скриншота</item>
+        <item quantity="many">%d скриншотов</item>
+        <item quantity="other">%d скриншотов</item>
+    </plurals>
     <string name="change_email_title">Изменить Email</string>
     <string name="change_email_description">Введите новый адрес электронной почты. Мы отправим вам код подтверждения.</string>
     <string name="new_email_hint">Новый email адрес</string>
