@@ -7,4 +7,5 @@ import kotlinx.parcelize.Parcelize
 @Parcelize
 data class ScreenAppendItem(
     override val id: Long,
+    val errorRequiredField: Boolean = false,
 ) : Item, Parcelable

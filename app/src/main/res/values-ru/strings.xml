@@ -396,6 +396,8 @@
     <string name="error_domain_blocked">Временные адреса электронной почты запрещены</string>
     <string name="add_screenshot">Добавить снимок экрана</string>
     <string name="screenshots_title">Снимки экрана</string>
+    <string name="screenshots_required_hint">Добавьте хотя бы 1 снимок экрана приложения</string>
+    <string name="screenshots_required_error">Добавьте хотя бы 1 снимок экрана для публикации</string>
     <string name="download_screenshot">Скачать снимок экрана</string>
     <string name="error_saving_screenshot">Не удалось сохранить скриншот</string>
     <plurals name="days_ago">

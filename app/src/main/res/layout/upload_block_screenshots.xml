@@ -25,4 +25,14 @@
         android:paddingBottom="4dp"
         tools:listitem="@layout/upload_block_screenshot_append_item" />
 
+    <TextView
+        android:id="@+id/screenshots_hint"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:paddingHorizontal="16dp"
+        android:paddingTop="4dp"
+        android:textAppearance="?attr/textAppearanceBodySmall"
+        android:textColor="?attr/colorOnSurfaceVariant"
+        android:visibility="gone" />
+
 </LinearLayout>

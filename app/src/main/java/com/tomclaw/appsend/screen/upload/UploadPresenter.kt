@@ -107,7 +107,8 @@ class UploadPresenterImpl(
     private val preferences: UploadPreferencesProvider,
     private val capabilitiesProvider: UserCapabilitiesProvider,
     private val schedulers: SchedulersFactory,
-    state: Bundle?
+    state: Bundle?,
+    private val uriParser: (String) -> Uri = { it.toUri() },
 ) : UploadPresenter {
 
     private var view: UploadView? = null
@@ -125,13 +126,7 @@ class UploadPresenterImpl(
     private var screenshots: ArrayList<UploadScreenshot> = state
         ?.getParcelableArrayListCompat(KEY_SCREENSHOTS, UploadScreenshot::class.java)
         ?: ArrayList(startInfo?.screenshots ?: baseVersion?.meta?.screenshots?.map {
-            UploadScreenshot(
-                it.scrId,
-                it.original.toUri(),
-                it.preview.toUri(),
-                it.width,
-                it.height
-            )
+            it.toUploadScreenshot()
         } ?: emptyList())
     private var category: CategoryItem? =
         state?.getParcelableCompat(KEY_CATEGORY_ID, CategoryItem::class.java)
@@ -379,15 +374,10 @@ class UploadPresenterImpl(
             isUpdateMode = false
             listingExpanded = true
             response.meta?.let { meta ->
-                this.screenshots = meta.screenshots?.map {
-                    UploadScreenshot(
-                        it.scrId,
-                        it.original.toUri(),
-                        it.preview.toUri(),
-                        it.width,
-                        it.height
-                    )
-                }?.let { ArrayList(it) } ?: ArrayList()
+                this.screenshots = meta.screenshots
+                    ?.map { it.toUploadScreenshot() }
+                    ?.let { ArrayList(it) }
+                    ?: ArrayList()
                 this.category = meta.category?.let { categoryConverter.convert(it) } ?: this.category
                 this.whatsNew = meta.whatsNew.orEmpty()
                 this.description = meta.description.orEmpty()
@@ -420,15 +410,10 @@ class UploadPresenterImpl(
     }
 
     private fun applyAutoPrefill(prefill: AppPrefill, response: CheckExistResponse) {
-        this.screenshots = prefill.screenshots?.map {
-            UploadScreenshot(
-                it.scrId,
-                it.original.toUri(),
-                it.preview.toUri(),
-                it.width,
-                it.height
-            )
-        }?.let { ArrayList(it) } ?: ArrayList()
+        this.screenshots = prefill.screenshots
+            ?.map { it.toUploadScreenshot() }
+            ?.let { ArrayList(it) }
+            ?: ArrayList()
         this.category = prefill.category?.let { categoryConverter.convert(it) }
         this.description = prefill.description.orEmpty()
         this.exclusive = prefill.exclusive
@@ -445,7 +430,8 @@ class UploadPresenterImpl(
 
     private fun isListingComplete(response: CheckExistResponse? = checkExist): Boolean {
         val hasOrigin = !response?.originFixed.isNullOrBlank() || !origin.isNullOrBlank()
-        return hasOrigin && category != null && descriptionValidator.isValid(description)
+        val hasScreenshots = !isScreenshotsRequired(response, origin) || screenshots.isNotEmpty()
+        return hasOrigin && hasScreenshots && category != null && descriptionValidator.isValid(description)
     }
 
     private fun onCheckExistError() {
@@ -520,15 +506,7 @@ class UploadPresenterImpl(
     }
 
     private fun restoreBaseVersion(base: UploadBaseVersion) {
-        screenshots = ArrayList(base.meta?.screenshots?.map {
-            UploadScreenshot(
-                it.scrId,
-                it.original.toUri(),
-                it.preview.toUri(),
-                it.width,
-                it.height
-            )
-        } ?: emptyList())
+        screenshots = ArrayList(base.meta?.screenshots?.map { it.toUploadScreenshot() } ?: emptyList())
         category = base.meta?.category?.let { categoryConverter.convert(it) }
         whatsNew = ""
         description = base.meta?.description.orEmpty()
@@ -675,6 +653,7 @@ class UploadPresenterImpl(
         val category = category ?: return false
         val checkExist = checkExist ?: return false
         val effectiveOrigin = checkExist.originFixed?.takeIf { it.isNotBlank() } ?: origin ?: return false
+        if (isScreenshotsRequired(checkExist, origin) && screenshots.isEmpty()) return false
         description.ifBlank { null } ?: return false
         if (!descriptionValidator.isValid(description)) return false
 
@@ -751,15 +730,10 @@ class UploadPresenterImpl(
 
     private fun onPrefillMetaLoaded(details: com.tomclaw.appsend.screen.details.api.Details) {
         details.meta?.let { meta ->
-            this.screenshots = meta.screenshots?.map {
-                UploadScreenshot(
-                    it.scrId,
-                    it.original.toUri(),
-                    it.preview.toUri(),
-                    it.width,
-                    it.height
-                )
-            }?.let { ArrayList(it) } ?: ArrayList()
+            this.screenshots = meta.screenshots
+                ?.map { it.toUploadScreenshot() }
+                ?.let { ArrayList(it) }
+                ?: ArrayList()
             this.category = meta.category?.let { categoryConverter.convert(it) }
             // Note: whatsNew is NOT prefilled as per requirements
             // Neither is origin: it is a claim about that build, possibly by
@@ -796,6 +770,14 @@ class UploadPresenterImpl(
         val items = categories.map { categoryConverter.convert(it) }.sortedBy { it.title }
         view?.showCategories(items)
     }
+
+    private fun com.tomclaw.appsend.dto.Screenshot.toUploadScreenshot() = UploadScreenshot(
+        scrId = scrId,
+        original = uriParser(original),
+        preview = uriParser(preview),
+        width = width,
+        height = height,
+    )
 
     private fun onCategorySelected(categoryItem: CategoryItem? = null) {
         category = categoryItem

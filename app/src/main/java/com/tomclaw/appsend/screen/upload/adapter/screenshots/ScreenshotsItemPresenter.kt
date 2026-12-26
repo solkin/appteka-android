@@ -13,6 +13,11 @@ class ScreenshotsItemPresenter(
     override fun bindView(view: ScreenshotsItemView, item: ScreenshotsItem, position: Int) {
         adapterPresenter.get().onDataSourceChanged(item.items)
         view.notifyChanged()
+        if (item.errorRequiredField) {
+            view.showRequiredFieldError()
+        } else {
+            view.showHint(item.required)
+        }
     }
 
 }

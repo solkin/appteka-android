@@ -2,9 +2,12 @@ package com.tomclaw.appsend.screen.upload.adapter.screenshots
 
 import android.annotation.SuppressLint
 import android.view.View
+import android.widget.TextView
+import androidx.core.view.isVisible
 import androidx.recyclerview.widget.DefaultItemAnimator
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
+import com.google.android.material.color.MaterialColors
 import com.tomclaw.appsend.util.adapter.BaseItemViewHolder
 import com.tomclaw.appsend.util.adapter.SimpleRecyclerAdapter
 import com.tomclaw.appsend.util.adapter.ItemView
@@ -14,6 +17,10 @@ interface ScreenshotsItemView : ItemView {
 
     fun notifyChanged()
 
+    fun showHint(required: Boolean)
+
+    fun showRequiredFieldError()
+
 }
 
 class ScreenshotsItemViewHolder(
@@ -22,6 +29,7 @@ class ScreenshotsItemViewHolder(
 ) : BaseItemViewHolder(view), ScreenshotsItemView {
 
     private val recycler: RecyclerView = view.findViewById(R.id.recycler)
+    private val hint: TextView = view.findViewById(R.id.screenshots_hint)
 
     private val layoutManager: LinearLayoutManager
 
@@ -38,6 +46,22 @@ class ScreenshotsItemViewHolder(
     @SuppressLint("NotifyDataSetChanged")
     override fun notifyChanged() {
         adapter.notifyDataSetChanged()
+    }
+
+    override fun showHint(required: Boolean) {
+        hint.isVisible = required
+        if (required) {
+            hint.text = hint.context.getString(R.string.screenshots_required_hint)
+            hint.setTextColor(
+                MaterialColors.getColor(hint, com.google.android.material.R.attr.colorOnSurfaceVariant)
+            )
+        }
+    }
+
+    override fun showRequiredFieldError() {
+        hint.isVisible = true
+        hint.text = hint.context.getString(R.string.screenshots_required_error)
+        hint.setTextColor(MaterialColors.getColor(hint, androidx.appcompat.R.attr.colorError))
     }
 
     override fun onUnbind() {

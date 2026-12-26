@@ -218,6 +218,8 @@ class UploadConverterImpl(
                     )
                 }
 
+                val screenshotsRequired = isScreenshotsRequired(checkExist, origin)
+                val screenshotsError = highlightErrors && screenshotsRequired && screenshots.isEmpty()
                 items += ScreenshotsItem(
                     id = id++,
                     items = screenshots.map {
@@ -229,7 +231,9 @@ class UploadConverterImpl(
                             height = it.height,
                             remote = it.remote()
                         )
-                    } + ScreenAppendItem(id++)
+                    } + ScreenAppendItem(id++, errorRequiredField = screenshotsError),
+                    required = screenshotsRequired,
+                    errorRequiredField = screenshotsError,
                 )
                 // Ahead of the category, the other required choice. When the
                 // server fixes the origin (bound package or owner-signed
@@ -291,4 +295,9 @@ internal fun CheckExistResponse.resolveOrigin(current: String?): String? = when 
     !originFixed.isNullOrBlank() -> originFixed
     current == Origin.OWN && !allowsExistingOwn() -> null
     else -> current
+}
+
+internal fun isScreenshotsRequired(checkExist: CheckExistResponse?, origin: String?): Boolean {
+    val effectiveOrigin = checkExist?.originFixed?.takeIf { it.isNotBlank() } ?: origin
+    return effectiveOrigin == Origin.OWN
 }

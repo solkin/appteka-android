@@ -12,6 +12,7 @@ import com.tomclaw.appsend.core.PackageInfoProvider
 import com.tomclaw.appsend.core.permissions.Capability
 import com.tomclaw.appsend.core.permissions.UserCapabilitiesProvider
 import com.tomclaw.appsend.dto.AppEntity
+import com.tomclaw.appsend.dto.Screenshot
 import com.tomclaw.appsend.screen.details.api.AppVersion
 import com.tomclaw.appsend.screen.details.api.Details
 import com.tomclaw.appsend.screen.details.api.Meta
@@ -27,6 +28,7 @@ import com.tomclaw.appsend.screen.upload.adapter.origin.OriginItem
 import com.tomclaw.appsend.screen.upload.adapter.other_versions.OtherVersionsItem
 import com.tomclaw.appsend.screen.upload.adapter.other_versions.VersionItem
 import com.tomclaw.appsend.screen.upload.adapter.prefill_version.PrefillVersionItem
+import com.tomclaw.appsend.screen.upload.adapter.screen_append.ScreenAppendItem
 import com.tomclaw.appsend.screen.upload.adapter.screenshots.ScreenshotsItem
 import com.tomclaw.appsend.screen.upload.adapter.select_app.SelectAppItem
 import com.tomclaw.appsend.screen.upload.adapter.submit.SubmitItem
@@ -64,6 +66,13 @@ class UploadVersionFlowTest {
         "This is a detailed application description written to comfortably exceed the minimum effective length requirement."
     private val toolsCategory = Category(id = 7, name = mapOf("en" to "Tools"), icon = "")
     private val toolsCategoryItem = CategoryItem(id = 7, title = "Tools", icon = "")
+    private val sampleScreenshot = Screenshot(
+        scrId = "scr-1",
+        original = "https://example.org/orig.jpg",
+        preview = "https://example.org/prev.jpg",
+        width = 1080,
+        height = 1920,
+    )
 
     // --- Converter tests ---------------------------------------------
 
@@ -296,6 +305,7 @@ class UploadVersionFlowTest {
                 description = longDescription,
                 origin = Origin.OWN,
                 sourceUrl = "https://github.com/example/app",
+                screenshots = listOf(sampleScreenshot),
             ),
             fingerprint = ApkFingerprint(sha1 = "sha1-v2", certSha256 = "cert-aaa"),
             checkExistResponse = checkExistResponse(originFixed = Origin.OWN),
@@ -413,7 +423,7 @@ class UploadVersionFlowTest {
                     sourceUrl = "https://example.org/repo",
                     exclusive = true,
                     origin = Origin.OWN,
-                    screenshots = emptyList(),
+                    screenshots = listOf(sampleScreenshot),
                 ),
             ),
         )
@@ -426,7 +436,7 @@ class UploadVersionFlowTest {
         assertEquals("cert-aaa", harness.interactor.checkExistCalls.single().certSha256)
         val toggle = harness.adapter.items.filterIsInstance<ListingToggleItem>().single()
         assertFalse(toggle.expanded)
-        assertEquals("summary:1.5|Tools|0", toggle.summary)
+        assertEquals("summary:1.5|Tools|1", toggle.summary)
 
         // Toggling expands and collapses the listing section.
         harness.presenter.onToggleListingClick()
@@ -500,6 +510,107 @@ class UploadVersionFlowTest {
         assertTrue(harness.view.scrolledToTop)
     }
 
+    @Test
+    fun `own prefill without screenshots auto-expands listing and blocks submit until screenshot is added`() {
+        val harness = PresenterHarness(
+            baseVersion = null,
+            fingerprint = ApkFingerprint(sha1 = "sha1-v2", certSha256 = "cert-aaa"),
+            checkExistResponse = checkExistResponse(
+                originFixed = Origin.OWN,
+                prefill = AppPrefill(
+                    appId = "app-1",
+                    verName = "1.5",
+                    verCode = 15,
+                    label = "Demo App",
+                    icon = null,
+                    sameEdition = true,
+                    category = toolsCategory,
+                    description = longDescription,
+                    sourceUrl = null,
+                    exclusive = false,
+                    origin = Origin.OWN,
+                    screenshots = emptyList(),
+                ),
+            ),
+        )
+        harness.attach()
+        harness.presenter.onAppSelected(uploadPkg("com.example.app"), uploadApk(verCode = 20, verName = "2.0"))
+
+        assertTrue(harness.adapter.items.filterIsInstance<ListingToggleItem>().single().expanded)
+        val beforeSubmit = harness.adapter.items.filterIsInstance<ScreenshotsItem>().single()
+        assertTrue(beforeSubmit.required)
+        assertFalse(beforeSubmit.errorRequiredField)
+
+        harness.presenter.onSubmitClick()
+        assertTrue(harness.router.startedUploads.isEmpty())
+        val afterSubmit = harness.adapter.items.filterIsInstance<ScreenshotsItem>().single()
+        assertTrue(afterSubmit.errorRequiredField)
+        assertTrue(afterSubmit.items.filterIsInstance<ScreenAppendItem>().single().errorRequiredField)
+
+        harness.presenter.onImagesSelected(
+            listOf(UploadScreenshot(null, TestUri(), TestUri(), 1080, 1920))
+        )
+        val afterAdd = harness.adapter.items.filterIsInstance<ScreenshotsItem>().single()
+        assertFalse(afterAdd.errorRequiredField)
+
+        harness.presenter.onSubmitClick()
+        assertEquals(1, harness.router.startedUploads.size)
+        assertEquals(1, harness.router.startedUploads.single().screenshots.size)
+    }
+
+    @Test
+    fun `own edit mode requires screenshot when screenshots are empty`() {
+        val harness = PresenterHarness(
+            baseVersion = null,
+            fingerprint = ApkFingerprint(sha1 = "sha1-existing", certSha256 = "cert-aaa"),
+            checkExistResponse = checkExistResponse(
+                file = existingAppEntity(),
+                meta = Meta(
+                    category = toolsCategory,
+                    whatsNew = "",
+                    description = longDescription,
+                    exclusive = false,
+                    openSource = false,
+                    sourceUrl = null,
+                    screenshots = emptyList(),
+                    time = 0L,
+                    rateCount = 0,
+                    rating = 0f,
+                    scores = null,
+                    origin = Origin.OWN,
+                ),
+            ),
+        )
+        harness.attach()
+        harness.presenter.onAppSelected(uploadPkg("com.example.app"), uploadApk(verCode = 10, verName = "1.0"))
+
+        harness.presenter.onSubmitClick()
+        assertTrue(harness.router.startedUploads.isEmpty())
+        assertTrue(harness.adapter.items.filterIsInstance<ScreenshotsItem>().single().errorRequiredField)
+    }
+
+    @Test
+    fun `mirror upload allows submitting without screenshots`() {
+        val harness = PresenterHarness(
+            baseVersion = baseVersion(
+                packageName = "com.example.app",
+                verName = "1.0",
+                verCode = 10,
+                description = longDescription,
+                origin = Origin.MIRROR,
+                screenshots = emptyList(),
+            ),
+            fingerprint = ApkFingerprint(sha1 = "sha1-v2", certSha256 = "cert-aaa"),
+            checkExistResponse = checkExistResponse(originFixed = Origin.MIRROR),
+        )
+        harness.attach()
+        harness.presenter.onAppSelected(uploadPkg("com.example.app"), uploadApk(verCode = 20, verName = "2.0"))
+
+        assertFalse(harness.adapter.items.filterIsInstance<ListingToggleItem>().single().expanded)
+        harness.presenter.onSubmitClick()
+        assertEquals(1, harness.router.startedUploads.size)
+    }
+
     // --- Helpers -----------------------------------------------------
 
     private fun uploadPkg(packageName: String) = UploadPackage(
@@ -532,6 +643,7 @@ class UploadVersionFlowTest {
         description: String = longDescription,
         origin: String? = Origin.OWN,
         sourceUrl: String? = null,
+        screenshots: List<Screenshot> = emptyList(),
     ) = UploadBaseVersion(
         appId = "app-1",
         packageName = packageName,
@@ -546,7 +658,7 @@ class UploadVersionFlowTest {
             exclusive = false,
             openSource = !sourceUrl.isNullOrEmpty(),
             sourceUrl = sourceUrl,
-            screenshots = emptyList(),
+            screenshots = screenshots,
             time = 0L,
             rateCount = 0,
             rating = 0f,
@@ -656,6 +768,7 @@ class UploadVersionFlowTest {
                 override fun mainThread(): Scheduler = Schedulers.trampoline()
             },
             state = null,
+            uriParser = { TestUri() },
         )
 
         fun attach() {

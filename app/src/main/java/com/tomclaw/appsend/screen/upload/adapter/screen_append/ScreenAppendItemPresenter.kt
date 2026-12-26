@@ -9,6 +9,7 @@ class ScreenAppendItemPresenter(
 
     override fun bindView(view: ScreenAppendItemView, item: ScreenAppendItem, position: Int) {
         with(view) {
+            setError(item.errorRequiredField)
             setOnClickListener { listener.onScreenAppendClick() }
         }
     }

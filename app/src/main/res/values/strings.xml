@@ -390,6 +390,8 @@
     <string name="error_domain_blocked">Temporary emails are prohibited</string>
     <string name="add_screenshot">Add screenshot</string>
     <string name="screenshots_title">Screenshots</string>
+    <string name="screenshots_required_hint">Add at least 1 screenshot of your app</string>
+    <string name="screenshots_required_error">Add at least 1 screenshot to publish</string>
     <string name="download_screenshot">Download screenshot</string>
     <string name="error_saving_screenshot">Failed to save screenshot</string>
     <plurals name="days_ago">
