@@ -14,6 +14,7 @@ import com.tomclaw.appsend.dto.SCOPE_MODERATION
 import com.tomclaw.appsend.screen.details.api.RequestAIReviewResponse
 import com.tomclaw.appsend.screen.details.api.RequestScanResponse
 import com.tomclaw.appsend.screen.details.api.TranslationResponse
+import com.tomclaw.appsend.screen.restrict.api.RestrictResponse
 import com.tomclaw.appsend.user.api.UserBrief
 import com.tomclaw.appsend.util.SchedulersFactory
 import com.tomclaw.appsend.util.isHttpError
@@ -44,6 +45,8 @@ interface DetailsInteractor {
     fun applyAIReview(appId: String): Single<ModerationDecisionResponse>
 
     fun deleteApplication(appId: String): Single<DeletionResponse>
+
+    fun unpublishApplication(appId: String): Single<RestrictResponse>
 
     fun createTopic(packageName: String): Single<CreateTopicResponse>
 
@@ -138,6 +141,13 @@ class DetailsInteractorImpl(
     override fun deleteApplication(appId: String): Single<DeletionResponse> {
         bananalytics.leaveBreadcrumb("Delete app: $appId", BreadcrumbCategory.NETWORK)
         return api.deleteApplication(appId = appId)
+            .map { it.result }
+            .subscribeOn(schedulers.io())
+    }
+
+    override fun unpublishApplication(appId: String): Single<RestrictResponse> {
+        bananalytics.leaveBreadcrumb("Unpublish app: $appId", BreadcrumbCategory.NETWORK)
+        return api.unpublish(appId = appId)
             .map { it.result }
             .subscribeOn(schedulers.io())
     }

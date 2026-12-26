@@ -199,6 +199,8 @@
     <string name="error_download_deletion">No se puede eliminar del historial</string>
     <string name="unpublish_file">Remover de la publicación</string>
     <string name="unpublish_of">Remover de la publicación %s</string>
+    <string name="unpublish_app_title">Remover de la publicación</string>
+    <string name="unpublish_app_message">Esta aplicación se ocultará del catálogo y pasará a tus borradores privados. Puedes editarla y enviarla a moderación de nuevo en cualquier momento.</string>
     <string name="delete_app_title">Eliminar de la tienda</string>
     <string name="delete_app_message">¿Está seguro de que desea eliminar esta aplicación de Appteka Store? Esta acción no se puede deshacer.</string>
     <string name="delete_from_store">Eliminar de la tienda</string>

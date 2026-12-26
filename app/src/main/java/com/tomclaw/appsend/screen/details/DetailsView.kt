@@ -103,6 +103,8 @@ interface DetailsView {
 
     fun showDeletionDialog()
 
+    fun showUnpublishDialog()
+
     fun showSecurityWarningDialog(title: String, message: String, downloadButton: String)
 
     fun showAbiWarningDialog(title: String, message: String, downloadButton: String)
@@ -129,6 +131,8 @@ interface DetailsView {
     fun uploadVersionClicks(): Observable<Unit>
 
     fun unpublishClicks(): Observable<Unit>
+
+    fun unpublishConfirmClicks(): Observable<Unit>
 
     fun unlinkClicks(): Observable<Unit>
 
@@ -228,6 +232,7 @@ class DetailsViewImpl(
     private val editRelay = PublishRelay.create<Unit>()
     private val uploadVersionRelay = PublishRelay.create<Unit>()
     private val unpublishRelay = PublishRelay.create<Unit>()
+    private val unpublishConfirmRelay = PublishRelay.create<Unit>()
     private val unlinkRelay = PublishRelay.create<Unit>()
     private val deleteRelay = PublishRelay.create<Boolean>()
     private val abuseRelay = PublishRelay.create<Unit>()
@@ -736,6 +741,19 @@ class DetailsViewImpl(
         dialog?.show()
     }
 
+    override fun showUnpublishDialog() {
+        dialog?.dismiss()
+        dialog = MaterialAlertDialogBuilder(context)
+            .setTitle(context.resources.getString(R.string.unpublish_app_title))
+            .setMessage(context.resources.getString(R.string.unpublish_app_message))
+            .setPositiveButton(R.string.unpublish_file) { _, _ ->
+                unpublishConfirmRelay.accept(Unit)
+            }
+            .setNegativeButton(R.string.cancel, null)
+            .create()
+        dialog?.show()
+    }
+
     override fun showSecurityWarningDialog(title: String, message: String, downloadButton: String) {
         dialog?.dismiss()
         dialog = MaterialAlertDialogBuilder(context)
@@ -796,6 +814,8 @@ class DetailsViewImpl(
     override fun uploadVersionClicks(): Observable<Unit> = uploadVersionRelay
 
     override fun unpublishClicks(): Observable<Unit> = unpublishRelay
+
+    override fun unpublishConfirmClicks(): Observable<Unit> = unpublishConfirmRelay
 
     override fun unlinkClicks(): Observable<Unit> = unlinkRelay
 

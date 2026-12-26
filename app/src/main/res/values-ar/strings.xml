@@ -202,6 +202,8 @@
     <string name="error_download_deletion">تعذر الحذف من السجل</string>
     <string name="unpublish_file">إزالة من النشر</string>
     <string name="unpublish_of">إزالة %s من النشر</string>
+    <string name="unpublish_app_title">إزالة من النشر</string>
+    <string name="unpublish_app_message">سيتم إخفاء هذا التطبيق من الكتالوج ونقله إلى المسودات الخاصة. يمكنك تعديله وإرساله للمراجعة مرة أخرى في أي وقت.</string>
     <string name="delete_app_title">حذف من المتجر</string>
     <string name="delete_app_message">هل أنت متأكد من رغبتك في حذف هذا التطبيق من متجر Appteka؟ لا يمكن التراجع عن هذا الإجراء.</string>
     <string name="delete_from_store">حذف من المتجر</string>

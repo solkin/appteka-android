@@ -3,6 +3,7 @@ package com.tomclaw.appsend.screen.details
 import com.tomclaw.appsend.core.StoreApi
 import com.tomclaw.appsend.dto.StoreResponse
 import com.tomclaw.appsend.screen.details.api.Details
+import com.tomclaw.appsend.screen.restrict.api.RestrictResponse
 import com.tomclaw.appsend.util.SchedulersFactory
 import com.tomclaw.bananalytics.Bananalytics
 import io.reactivex.rxjava3.core.Scheduler
@@ -54,6 +55,32 @@ class DetailsInteractorTest {
             .assertError(HttpException::class.java)
 
         assertEquals(1, requests.size)
+    }
+
+    @Test
+    fun `owner unpublish sends app id without moderation reason`() {
+        var sentArgs: List<Any?> = emptyList()
+        val api = proxy<StoreApi> { method, args ->
+            check(method == "unpublish") { "unexpected $method" }
+            sentArgs = args.toList()
+            Single.just(StoreResponse(status = 200, result = RestrictResponse(), description = ""))
+        }
+        val schedulers = object : SchedulersFactory {
+            override fun io(): Scheduler = Schedulers.trampoline()
+            override fun mainThread(): Scheduler = Schedulers.trampoline()
+        }
+        val interactor = DetailsInteractorImpl(
+            proxy<Bananalytics> { _, _ -> null },
+            api,
+            Locale.ENGLISH,
+            schedulers,
+        )
+
+        interactor.unpublishApplication("abc123")
+            .test()
+            .assertValueCount(1)
+
+        assertEquals(listOf<Any?>("abc123", null, null), sentArgs)
     }
 
     private fun interactor(

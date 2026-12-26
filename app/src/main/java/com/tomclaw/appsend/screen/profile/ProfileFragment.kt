@@ -58,7 +58,7 @@ class ProfileFragment : Fragment(), ProfilePresenter.ProfileRouter, HomeFragment
             }
         }
 
-    private val editProfileLauncher =
+    private val refreshProfileLauncher =
         registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
             if (result.resultCode == AppCompatActivity.RESULT_OK) {
                 presenter.onProfileEdited()
@@ -126,7 +126,7 @@ class ProfileFragment : Fragment(), ProfilePresenter.ProfileRouter, HomeFragment
     override fun openUserFilesScreen(userId: Int) {
         val context = context ?: return
         val intent = createUploadsActivityIntent(context, userId)
-        startActivity(intent)
+        refreshProfileLauncher.launch(intent)
     }
 
     override fun openDetailsScreen(appId: String, label: String?) {
@@ -138,7 +138,7 @@ class ProfileFragment : Fragment(), ProfilePresenter.ProfileRouter, HomeFragment
             moderation = false,
             finishOnly = true
         )
-        startActivity(intent)
+        refreshProfileLauncher.launch(intent)
     }
 
     override fun openRefScreen(ref: String, label: String?) {
@@ -150,7 +150,7 @@ class ProfileFragment : Fragment(), ProfilePresenter.ProfileRouter, HomeFragment
             moderation = false,
             finishOnly = true
         )
-        startActivity(intent)
+        refreshProfileLauncher.launch(intent)
     }
 
     override fun openFavoriteScreen(userId: Int) {
@@ -224,7 +224,7 @@ class ProfileFragment : Fragment(), ProfilePresenter.ProfileRouter, HomeFragment
     override fun openEditProfileScreen() {
         val context = context ?: return
         val intent = createEditProfileActivityIntent(context)
-        editProfileLauncher.launch(intent)
+        refreshProfileLauncher.launch(intent)
     }
 
     override fun openGallery(url: String) {

@@ -198,6 +198,8 @@
     <string name="error_download_deletion">Không thể xóa khỏi lịch sử</string>
     <string name="unpublish_file">Dỡ khỏi mục đã đăng</string>
     <string name="unpublish_of">Dỡ khỏi mục đã đăng %s</string>
+    <string name="unpublish_app_title">Dỡ khỏi mục đã đăng</string>
+    <string name="unpublish_app_message">Ứng dụng này sẽ bị ẩn khỏi danh mục và chuyển sang bản nháp riêng tư. Bạn có thể chỉnh sửa và gửi kiểm duyệt lại bất cứ lúc nào.</string>
     <string name="delete_app_title">Xóa khỏi phần trao đổi</string>
     <string name="delete_app_message">Bạn có thực sự muốn xóa ứng dụng khỏi phần trao đổi Appteka không?  Hành động này không thể được hoàn tác</string>
     <string name="delete_from_store">Xóa khỏi phần trao đổi</string>

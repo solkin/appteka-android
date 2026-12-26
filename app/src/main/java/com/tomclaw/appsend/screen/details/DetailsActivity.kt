@@ -81,6 +81,7 @@ class DetailsActivity : AppCompatActivity(), DetailsPresenter.DetailsRouter {
     private val invalidateDetailsResultLauncher =
         registerForActivityResult(StartActivityForResult()) { result ->
             if (result.resultCode == RESULT_OK) {
+                setResult(RESULT_OK)
                 presenter.invalidateDetails()
             }
         }
@@ -88,6 +89,7 @@ class DetailsActivity : AppCompatActivity(), DetailsPresenter.DetailsRouter {
     private val backPressedResultLauncher =
         registerForActivityResult(StartActivityForResult()) { result ->
             if (result.resultCode == RESULT_OK) {
+                setResult(RESULT_OK)
                 presenter.onBackPressed()
             }
         }
@@ -237,6 +239,10 @@ class DetailsActivity : AppCompatActivity(), DetailsPresenter.DetailsRouter {
 
     override fun leaveScreen() {
         finish()
+    }
+
+    override fun notifyContentChanged() {
+        setResult(RESULT_OK)
     }
 
     override fun leaveModeration() {

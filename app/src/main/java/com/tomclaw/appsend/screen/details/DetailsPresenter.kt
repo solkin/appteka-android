@@ -66,6 +66,8 @@ interface DetailsPresenter : ItemListener {
 
         fun leaveScreen()
 
+        fun notifyContentChanged()
+
         fun leaveModeration()
 
         fun requestStoragePermissions(callback: () -> Unit)
@@ -243,7 +245,10 @@ class DetailsPresenterImpl(
             )
         }
         subscriptions += view.unpublishClicks().subscribe {
-            shownAppId?.let { appId -> router?.openUnpublishScreen(appId, details?.info?.label) }
+            onUnpublishRequested()
+        }
+        subscriptions += view.unpublishConfirmClicks().subscribe {
+            unpublishFromStore()
         }
         subscriptions += view.unlinkClicks().subscribe {
             shownAppId?.let { appId -> router?.openUnlinkScreen(appId, details?.info?.label) }
@@ -637,6 +642,38 @@ class DetailsPresenterImpl(
         }
     }
 
+    private fun onUnpublishRequested() {
+        val current = details ?: return
+        val appId = shownAppId ?: return
+        if (current.isOwner) {
+            view?.showUnpublishDialog()
+        } else {
+            router?.openUnpublishScreen(appId, current.info.label)
+        }
+    }
+
+    private fun unpublishFromStore() {
+        bananalytics.leaveBreadcrumb("Unpublish from store", BreadcrumbCategory.USER_ACTION)
+        val details = details ?: return
+        subscriptions += interactor.unpublishApplication(details.info.appId)
+            .toObservable()
+            .observeOn(schedulers.mainThread())
+            .retryWhenNonAuthErrors()
+            .doOnSubscribe {
+                view?.hideMenu()
+                view?.showProgress()
+            }
+            .subscribe(
+                { onApplicationUnpublished() },
+                { onActionError(it) }
+            )
+    }
+
+    private fun onApplicationUnpublished() {
+        router?.notifyContentChanged()
+        invalidateDetails()
+    }
+
     private fun deleteFromStore() {
         bananalytics.leaveBreadcrumb("Delete from store", BreadcrumbCategory.USER_ACTION)
         val details = details ?: return
@@ -655,6 +692,7 @@ class DetailsPresenterImpl(
     }
 
     private fun onApplicationDeletedFromStore() {
+        router?.notifyContentChanged()
         router?.leaveScreen()
     }
 
@@ -1073,9 +1111,7 @@ class DetailsPresenterImpl(
                 size = info.size,
             )
 
-            StatusAction.UNPUBLISH -> router?.openUnpublishScreen(
-                appId, details?.info?.label
-            )
+            StatusAction.UNPUBLISH -> onUnpublishRequested()
 
             StatusAction.OPEN_OWN_EDITION -> {
                 val ref = details?.editionOf(installed.editionKey)?.ref ?: return

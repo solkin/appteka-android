@@ -199,6 +199,8 @@
     <string name="error_download_deletion">इतिहास से हटाने में असमर्थ</string>
     <string name="unpublish_file">प्रकाशन से हटाएँ</string>
     <string name="unpublish_of">प्रकाशन से हटना %s</string>
+    <string name="unpublish_app_title">प्रकाशन से हटाएँ</string>
+    <string name="unpublish_app_message">यह ऐप कैटलॉग से छिपा दिया जाएगा और निजी ड्राफ्ट में भेज दिया जाएगा। आप इसे कभी भी संपादित करके फिर से मॉडरेशन के लिए भेज सकते हैं।</string>
     <string name="delete_app_title">एक्सचेंजर से हटाना</string>
     <string name="delete_app_message">क्या आप वाकई Appteca से एप्लिकेशन को हटाना चाहते हैं? इस क्रिया को पूर्ववत नहीं किया जा सकता । </string>
     <string name="delete_from_store">एक्सचेंजर से हटाएं</string>

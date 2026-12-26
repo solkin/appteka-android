@@ -34,6 +34,7 @@ class UploadsActivity : AppCompatActivity(), UploadsPresenter.UploadsRouter {
     private val invalidateDetailsResultLauncher =
         registerForActivityResult(StartActivityForResult()) { result ->
             if (result.resultCode == RESULT_OK) {
+                setResult(RESULT_OK)
                 presenter.invalidateApps()
             }
         }

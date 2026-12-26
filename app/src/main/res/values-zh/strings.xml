@@ -198,6 +198,8 @@
     <string name="error_download_deletion">无法从历史记录中删除</string>
     <string name="unpublish_file">从已发布中删除</string>
     <string name="unpublish_of">从已发布的 %s 中删除</string>
+    <string name="unpublish_app_title">从已发布中删除</string>
+    <string name="unpublish_app_message">此应用将从目录中隐藏并移至私人草稿。您可以随时编辑并重新提交审核。</string>
     <string name="delete_app_title">从Appteka商店中删除</string>
     <string name="delete_app_message">您确实要从 Appteka 商店中删除该应用程序吗？此操作无法撤消。</string>
     <string name="delete_from_store">从Appteka商店中删除</string>

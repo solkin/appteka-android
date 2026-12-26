@@ -201,6 +201,8 @@
     <string name="error_download_deletion">Не удалось удалить из истории</string>
     <string name="unpublish_file">Снять с публикации</string>
     <string name="unpublish_of">Снятие с публикации %s</string>
+    <string name="unpublish_app_title">Снять с публикации</string>
+    <string name="unpublish_app_message">Приложение будет скрыто из каталога и переведено в черновики. Вы сможете отредактировать его и снова отправить на модерацию в любое время.</string>
     <string name="delete_app_title">Удаление из обменника</string>
     <string name="delete_app_message">Вы действительно хотите удалить приложение из обменника Appteka? Это действие не может быть отменено.</string>
     <string name="delete_from_store">Удалить из обменника</string>

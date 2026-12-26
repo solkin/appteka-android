@@ -198,6 +198,8 @@
     <string name="error_download_deletion">Impossibile eliminare dalla cronologia</string>
     <string name="unpublish_file">Rimuovi dalla pubblicazione</string>
     <string name="unpublish_of">Rimuovi dalla pubblicazione di %s</string>
+    <string name="unpublish_app_title">Rimuovi dalla pubblicazione</string>
+    <string name="unpublish_app_message">Questa app verrà nascosta dal catalogo e spostata nelle bozze private. Puoi modificarla e inviarla nuovamente alla moderazione in qualsiasi momento.</string>
     <string name="delete_app_title">Elimina dallo store</string>
     <string name="delete_app_message">Sei sicuro di voler eliminare questa app dallo store Appteka? Questa azione non può essere annullata.</string>
     <string name="delete_from_store">Elimina dallo store</string>

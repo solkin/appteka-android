@@ -200,6 +200,8 @@
     <string name="error_download_deletion">حذف از تاریخچه امکان‌ پذیر نیست</string>
     <string name="unpublish_file">حذف از انتشار</string>
     <string name="unpublish_of">حذف از انتشار %s</string>
+    <string name="unpublish_app_title">حذف از انتشار</string>
+    <string name="unpublish_app_message">این برنامه از فهرست پنهان شده و به پیش‌نویس‌های خصوصی منتقل می‌شود. هر زمان که بخواهید می‌توانید آن را ویرایش کرده و دوباره برای بررسی ارسال کنید.</string>
     <string name="delete_app_title">حذف از فروشگاه</string>
     <string name="delete_app_message">آیا می‌خواهید این برنامه را از فروشگاه Appteka حذف کنید؟</string>
     <string name="delete_from_store">حذف از فروشگاه</string>

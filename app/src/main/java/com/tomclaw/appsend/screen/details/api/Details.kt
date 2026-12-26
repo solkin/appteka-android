@@ -39,6 +39,8 @@ data class Details(
     val info: AppInfo,
     @SerializedName("is_favorite")
     val isFavorite: Boolean?,
+    @SerializedName("is_owner")
+    val isOwner: Boolean = false,
     @SerializedName("security")
     val security: Security?,
     @SerializedName("translation")

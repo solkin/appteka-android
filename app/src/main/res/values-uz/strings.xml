@@ -198,6 +198,8 @@
     <string name="error_download_deletion">Tarixdan o\'chirib bo\'lmadi</string>
     <string name="unpublish_file">Nashrdan olib tashlash</string>
     <string name="unpublish_of">%S nashridan olib tashlash</string>
+    <string name="unpublish_app_title">Nashrdan olib tashlash</string>
+    <string name="unpublish_app_message">Ushbu ilova katalogdan yashiriladi va shaxsiy qoralamalarga o\'tkaziladi. Istalgan vaqtda uni tahrirlab, qayta moderatsiyaga yuborishingiz mumkin.</string>
     <string name="delete_app_title">Do\'kondan o\'chirish</string>
     <string name="delete_app_message">Ushbu ilovani Appteka do\'konidan o\'chirmoqchimisiz? Bu amalni bekor qilib bo\'lmaydi.</string>
     <string name="delete_from_store">Do\'kondan o\'chirish</string>

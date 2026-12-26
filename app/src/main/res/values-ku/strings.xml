@@ -200,6 +200,8 @@
     <string name="error_download_deletion">ناتوانرێت لە مێژوو بسڕێتەوە</string>
     <string name="unpublish_file">لابردن لە بڵاوکراوەکان</string>
     <string name="unpublish_of">لابردن لە بڵاوکراوەکانی %s</string>
+    <string name="unpublish_app_title">لابردن لە بڵاوکراوەکان</string>
+    <string name="unpublish_app_message">ئەم بەرنامەیە لە کەتەلۆگ دەشاردرێتەوە و دەگوازرێتەوە بۆ ڕەشنووسە تایبەتەکان. هەر کاتێک بتەوێت دەتوانیت دەستکاری بکەیت و دووبارە بینێریت بۆ پێداچوونەوە.</string>
     <string name="delete_app_title">سڕینەوە لە فرۆشگا</string>
     <string name="delete_app_message">دڵنیایت دەتەوێت ئەم بەرنامەیە لە فرۆشگای Appteka بسڕیتەوە؟ ئەم کردارە گەڕانەوەی بۆ نییە.</string>
     <string name="delete_from_store">سڕینەوە لە فرۆشگا</string>

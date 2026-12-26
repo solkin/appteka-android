@@ -199,6 +199,8 @@
     <string name="error_download_deletion">Não é possível excluir do histórico</string>
     <string name="unpublish_file">Remover da publicação</string>
     <string name="unpublish_of">Remover da publicação %s</string>
+    <string name="unpublish_app_title">Remover da publicação</string>
+    <string name="unpublish_app_message">Este aplicativo será ocultado do catálogo e movido para os rascunhos privados. Você pode editá-lo e enviá-lo para moderação novamente a qualquer momento.</string>
     <string name="delete_app_title">Excluir da loja</string>
     <string name="delete_app_message">Tem certeza de que deseja excluir este aplicativo da Appteka Store? Esta ação não pode ser desfeita.</string>
     <string name="delete_from_store">Excluir da loja</string>
