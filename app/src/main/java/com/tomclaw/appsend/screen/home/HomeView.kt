@@ -12,6 +12,8 @@ import com.google.android.material.badge.BadgeUtils
 import com.google.android.material.badge.ExperimentalBadgeUtils
 import com.google.android.material.bottomnavigation.BottomNavigationView
 import com.google.android.material.floatingactionbutton.FloatingActionButton
+import com.google.android.material.navigation.NavigationBarView
+import com.google.android.material.navigationrail.NavigationRailView
 import com.google.android.material.snackbar.Snackbar
 import com.jakewharton.rxrelay3.PublishRelay
 import com.tomclaw.appsend.R
@@ -20,6 +22,7 @@ import com.tomclaw.appsend.core.permissions.CapabilityHintResolver
 import com.tomclaw.appsend.util.applyBottomInsets
 import com.tomclaw.appsend.util.applyBottomInsetsAsMargin
 import com.tomclaw.appsend.util.applyBottomMarginForView
+import com.tomclaw.appsend.util.applyHorizontalInsets
 import com.tomclaw.appsend.util.clicks
 import com.tomclaw.appsend.util.dismissOverflowPopupMenu
 import com.tomclaw.appsend.util.hide
@@ -127,7 +130,10 @@ class HomeViewImpl(view: View) : HomeView {
     private val storeFilters: View = view.findViewById(R.id.store_filters)
     private val updateBlock: View = view.findViewById(R.id.update_block)
     private val frameLayout: View = view.findViewById(R.id.frame)
-    private val bottomNavigation: BottomNavigationView = view.findViewById(R.id.bottom_navigation)
+    private val root: View? = view.findViewById(R.id.root)
+    private val bottomNavigation: BottomNavigationView? = view.findViewById(R.id.bottom_navigation)
+    private val navRail: NavigationRailView? = view.findViewById(R.id.nav_rail)
+    private val navigation: NavigationBarView = requireNotNull(bottomNavigation ?: navRail)
     private val uploadButton: FloatingActionButton = view.findViewById(R.id.fab_upload)
     private val postButton: FloatingActionButton = view.findViewById(R.id.fab_post)
     private val createChatButton: FloatingActionButton = view.findViewById(R.id.fab_create_chat)
@@ -174,7 +180,7 @@ class HomeViewImpl(view: View) : HomeView {
             }
         }
 
-        bottomNavigation.setOnItemSelectedListener { item: MenuItem ->
+        navigation.setOnItemSelectedListener { item: MenuItem ->
             when (item.itemId) {
                 R.id.nav_store -> storeRelay.accept(Unit)
                 R.id.nav_feed -> feedRelay.accept(Unit)
@@ -184,7 +190,7 @@ class HomeViewImpl(view: View) : HomeView {
             true
         }
 
-        bottomNavigation.setOnItemReselectedListener { tabReselectRelay.accept(Unit) }
+        navigation.setOnItemReselectedListener { tabReselectRelay.accept(Unit) }
 
         uploadButton.clicks(uploadRelay)
         postButton.clicks(postRelay)
@@ -197,8 +203,9 @@ class HomeViewImpl(view: View) : HomeView {
         // lifted colour included — behind the status bar. Padding the
         // coordinator here instead would push the bar clear of the
         // status bar and apply the inset twice.
-        bottomNavigation.applyBottomInsets()
-        frameLayout.applyBottomMarginForView(bottomNavigation)
+        root?.applyHorizontalInsets()
+        bottomNavigation?.applyBottomInsets()
+        bottomNavigation?.let { frameLayout.applyBottomMarginForView(it) }
         uploadButton.applyBottomInsetsAsMargin()
         postButton.applyBottomInsetsAsMargin()
         createChatButton.applyBottomInsetsAsMargin()
@@ -278,33 +285,33 @@ class HomeViewImpl(view: View) : HomeView {
     }
 
     override fun selectStoreTab() {
-        bottomNavigation.selectedItemId = R.id.nav_store
+        navigation.selectedItemId = R.id.nav_store
     }
 
     override fun selectDiscussTab() {
-        bottomNavigation.selectedItemId = R.id.nav_discuss
+        navigation.selectedItemId = R.id.nav_discuss
     }
 
     override fun selectProfileTab() {
-        bottomNavigation.selectedItemId = R.id.nav_profile
+        navigation.selectedItemId = R.id.nav_profile
     }
 
     override fun showUnreadBadge(count: Int) {
-        bottomNavigation.getOrCreateBadge(R.id.nav_discuss).apply {
+        navigation.getOrCreateBadge(R.id.nav_discuss).apply {
             number = count
             isVisible = true
         }
     }
 
     override fun showFeedBadge(count: Int) {
-        bottomNavigation.getOrCreateBadge(R.id.nav_feed).apply {
+        navigation.getOrCreateBadge(R.id.nav_feed).apply {
             number = count
             isVisible = true
         }
     }
 
     override fun showModerationBadge(count: Int) {
-        bottomNavigation.getOrCreateBadge(R.id.nav_profile).apply {
+        navigation.getOrCreateBadge(R.id.nav_profile).apply {
             number = count
             isVisible = true
         }
@@ -316,21 +323,21 @@ class HomeViewImpl(view: View) : HomeView {
     }
 
     override fun hideUnreadBadge() {
-        bottomNavigation.getBadge(R.id.nav_discuss)?.apply {
+        navigation.getBadge(R.id.nav_discuss)?.apply {
             clearNumber()
             isVisible = false
         }
     }
 
     override fun hideFeedBadge() {
-        bottomNavigation.getBadge(R.id.nav_feed)?.apply {
+        navigation.getBadge(R.id.nav_feed)?.apply {
             clearNumber()
             isVisible = false
         }
     }
 
     override fun hideModerationBadge() {
-        bottomNavigation.getBadge(R.id.nav_profile)?.apply {
+        navigation.getBadge(R.id.nav_profile)?.apply {
             clearNumber()
             isVisible = false
         }
@@ -414,7 +421,7 @@ class HomeViewImpl(view: View) : HomeView {
         // upward via the default Snackbar/FAB CoordinatorLayout
         // behaviour. Material 3 Expressive Snackbar guideline.
         Snackbar.make(coordinator, text, Snackbar.LENGTH_LONG)
-            .setAnchorView(bottomNavigation)
+            .setAnchorView(navigation)
             .show()
     }
 

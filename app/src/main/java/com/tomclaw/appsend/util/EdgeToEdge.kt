@@ -31,6 +31,14 @@ fun View.applyBottomInsets() {
     }
 }
 
+fun View.applyHorizontalInsets() {
+    ViewCompat.setOnApplyWindowInsetsListener(this) { view, windowInsets ->
+        val insets = windowInsets.getInsets(WindowInsetsCompat.Type.systemBars())
+        view.updatePadding(left = insets.left, right = insets.right)
+        windowInsets
+    }
+}
+
 /**
  * Applies bottom insets as padding, counting the keyboard as well as
  * the system bars and taking whichever is taller.
